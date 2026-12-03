@@ -189,8 +189,14 @@ let
     # disable V8
     DefaultJavaScriptJitSetting = 2;
     DefaultJavaScriptOptimizerSetting = 2;
-    JavaScriptJitAllowedForSites = [ vars.selfhosted.vaultwarden.domain ];
-    JavaScriptOptimizerAllowedForSites = [ vars.selfhosted.vaultwarden.domain ];
+    JavaScriptJitAllowedForSites = [
+      vars.selfhosted.vaultwarden.domain
+      "discord.com"
+    ];
+    JavaScriptOptimizerAllowedForSites = [
+      vars.selfhosted.vaultwarden.domain
+      "discord.com"
+    ];
 
     # disable promotions
     PromotionsEnabled = false;
