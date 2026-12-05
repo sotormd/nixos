@@ -61,7 +61,7 @@ As a result, `lib.mkConfig` from `flake.nix` builds flake-based systems, while
 | `extraInputs`      | Extra attrs for inputs      | `{ }`                        | `inputs` from your flake             |
 | `extraSelf`        | Extra attrs for self        | `{ }`                        | `self` from your flake               |
 | `extraLib`         | Extra attrs for lib         | `{ }`                        | `lib` from your flake                |
-| `extraSpecialArgs` | Extra attrs for specialArgs | `{ }`                        | `lib` from your flake                |
+| `extraSpecialArgs` | Extra attrs for specialArgs | `{ }`                        | `foo` from your flake                |
 | `inputs`           | Inputs (flake-like)         | `flakeInputs // extraInputs` | `your-inputs`                        |
 | `self`             | Self (flake-like)           | `flakeSelf // extraSelf`     | `your-inputs.self`                   |
 | `lib`              | Library functions           | `flakeLib // extraLib`       | `your-lib`                           |
@@ -111,9 +111,9 @@ For example, to extend the `machine-workstation` role with flakes:
 ```nix
 # flake.nix
 
-{
-  description = "example to extend machine-workstation";
+# example to extend machine-workstation
 
+{
   # add this flake as an input
   inputs.sotormd-nixos.url = "github:sotormd/nixos";
 
@@ -170,9 +170,9 @@ Or, to extend the `machine-pi` role with flakes, and use a custom input:
 ```nix
 # flake.nix
 
-{
-  description = "example to extend machine-pi with extraInputs";
+# example to extend machine-pi with extraInputs
 
+{
   # add this flake as an input
   inputs.sotormd-nixos.url = "github:sotormd/nixos";
 
@@ -195,7 +195,7 @@ Or, to extend the `machine-pi` role with flakes, and use a custom input:
 ```nix
 # neovim.nix
 
-{ inputs, ... }: # the inputs include both inputs from sotormd-nix and extraInputs
+{ inputs, ... }: # the inputs include both inputs from sotormd-nixos and extraInputs
 
 {
   environment.systemPackages = [ inputs.neovim.packages.aarch64-linux.default ];
