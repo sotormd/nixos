@@ -170,14 +170,18 @@ The root of the web server returns a homepage with links to all the enabled
 services' reverse proxy pages. There are additional locations as well. All
 possible locations are listed below:
 
-| Location        | Name                  | Description                 | Allowed private CIDR              |
-| --------------- | --------------------- | --------------------------- | --------------------------------- |
-| `/searxng/`     | SearXNG               | Search engine               | `vars.services.searxng.allow`     |
-| `/vaultwarden/` | Vaultwarden web vault | Password manager            | `vars.services.vaultwarden.allow` |
-| `/i2pd/`        | I2PD web console      | Invisible Internet Protocol | `vars.services.i2pd.allow`        |
-| `/qbt/`         | qBittorrent webui     | Bittorrent client           | `vars.services.qbt.allow`         |
-| `/torrents/`    | qBittorrent torrents  | Torrents in `/srv/torrents` | `vars.services.qbt.allow`         |
-| `/static/`      | Static serve          | `/srv/static`               | -                                 |
+| Location        | Name                  | Description                 | Allowed private CIDR              | Available If                       |
+| --------------- | --------------------- | --------------------------- | --------------------------------- | ---------------------------------- |
+| `/searxng/`     | SearXNG               | Search engine               | `vars.services.searxng.allow`     | `vars.services.searxng.enable`     |
+| `/vaultwarden/` | Vaultwarden web vault | Password manager            | `vars.services.vaultwarden.allow` | `vars.services.vaultwarden.enable` |
+| `/i2pd/`        | I2PD web console      | Invisible Internet Protocol | `vars.services.i2pd.allow`        | `vars.services.i2pd.enable`        |
+| `/qbt/`         | qBittorrent webui     | Bittorrent client           | `vars.services.qbt.allow`         | `vars.services.qbt.enable`         |
+| `/torrents/`    | qBittorrent torrents  | Torrents in `/srv/torrents` | `vars.services.qbt.allow`         | `vars.services.qbt.enable`         |
+| `/jellyfin/`    | Jellyfin web interfae | Media server                | `vars.services.jellyfin.allow`    | `vars.services.jellyfin.enable`    |
+| `/media/`       | Jellyfin media        | Media in `/srv/media`       | `vars.services.jellyfin.allow`    | `vars.services.jellyfin.enable`    |
+| `/static/`      | Static serve          | `/srv/static`               | -                                 | always                             |
+
+`/torrents/` and `/media/` are pages with `autoindex on`.
 
 Note that NGINX itself is open to `vars.services.nginx.allow` only.
 
@@ -200,12 +204,12 @@ Clients must satisfy ALL of:
 
 Fast, private metasearch engine.
 
+SearXNG runs in a Virtual Machine. See
+[Service Virtual Machines](#service-virtual-machines) for more information.
+
 ### Enabling
 
 Enabled using `vars.services.searxng.enable`.
-
-SearXNG runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Search Engines
 
@@ -245,12 +249,12 @@ Clients must satisfy ALL of:
 
 Password manager.
 
+Vaultwarden runs in a Virtual Machine. See
+[Service Virtual Machines](#service-virtual-machines) for more information.
+
 ### Enabling
 
 Enabled using `vars.services.vaultwarden.enable`.
-
-Vaultwarden runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Vault
 
@@ -275,12 +279,12 @@ Clients must satisfy ALL of:
 
 Router for the I2P network.
 
+I2PD runs in a Virtual Machine. See
+[Service Virtual Machines](#service-virtual-machines) for more information.
+
 ### Enabling
 
 Enabled using `vars.services.i2pd.enable`.
-
-I2PD runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Ports
 
@@ -377,6 +381,43 @@ Clients must satisfy ALL of:
 - in the private WireGuard CIDR defined by `vars.services.qbt.allow`, for NGINX
   allow rules
 
+## Jellyfin
+
+Jellyfin media server.
+
+Jellyfin runs in a Virtual Machine. See
+[Service Virtual Machines](#service-virtual-machines) for more information.
+
+### Enabling
+
+Enabled using `vars.services.jellyfin.enable`.
+
+### Data
+
+Data is stored under `/var/lib/jellyfin`. Cache is stored under `/var/cache/jellyfin`.
+
+### Media
+
+By default, the `/srv/media` volume is always shared. If [qBittorrent](#qbittorrent) is enabled,
+then `/srv/torrents` is also shared (read-only).
+
+The entirety of `/srv/media` can be viewed at NGINX location `/media/`.
+
+### Access Control
+
+Access control is enforced in the following places:
+
+Clients must satisfy ALL of:
+
+- in the private LAN CIDR defined by `vars.network.wireguard.allow`, for
+  nftables filtering on LAN
+- declared as a peer with public key in `vars.network.wireguard.peers`, for
+  WireGuard tunnelling
+- in the private WireGuard CIDR defined by `vars.services.nginx.allow`, for
+  nftables filtering on WireGuard
+- in the private WireGuard CIDR defined by `vars.services.jellyfin.allow`, for NGINX
+  allow rules
+
 # Service Virtual Machines
 
 Several services run in [svcvm](https://github.com/sotormd/svcvm) QEMU `microvm`
@@ -395,6 +436,7 @@ See [Firewall](../security.md#firewall) for more information.
 | `vaultwarden` | `10.204.6.2`          | `svcvm6`  | `10.204.6.1` |
 | `i2pd`        | `10.204.7.2`          | `svcvm7`  | `10.204.7.1` |
 | `qbt`         | `10.204.8.2`          | `svcvm8`  | `10.204.8.1` |
+| `jellyfin`    | `10.204.9.2`          | `svcvm9`  | `10.204.9.1` |
 
 Each svcvm guest can be manually started/stopped/restarted using the `svcvm`
 CLI. For example:

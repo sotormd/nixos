@@ -479,6 +479,10 @@ Ports are opened for the following services:
 
    - (web-ui) TCP `8080` is open internally on VM interface to `nginx` VM
 
+1. Jellyfin, if enabled using `vars.services.jellyfin.enable`:
+
+   - (web-interface) TCP `8096` is open internally on VM interface to `nginx` VM
+
 > Pi only
 
 Ports are open based on the enabled services.
@@ -699,6 +703,7 @@ Example ruleset for Server with:
 - Vaultwarden enabled
 - I2PD enabled
 - qBittorrent enabled
+- Jellyfin enabled
 
 Notes for example:
 
@@ -713,6 +718,7 @@ Notes for example:
 - Vaultwarden is `10.204.6.2` on `svcvm6` via gateway `10.204.6.1`
 - I2PD is `10.204.7.2` on `svcvm7` via gateway `10.204.7.1`
 - qBittorrent is `10.204.8.2` on `svcvm8` via gateway `10.204.8.1`
+- Jellyfin is `10.204.9.2` on `svcvm9` via gateway `10.204.9.1`
 
 ```
 table inet filter {
@@ -728,12 +734,15 @@ table inet filter {
 		iifname "svcvm6" ct state established,related accept
 		iifname "svcvm7" ct state established,related accept
 		iifname "svcvm8" ct state established,related accept
+		iifname "svcvm9" ct state established,related accept
 		iifname "svcvm4" ip daddr 10.204.4.1 udp dport 53 ct state new accept
 		iifname "svcvm4" ip daddr 10.204.4.1 tcp dport 53 ct state new accept
 		iifname "svcvm5" ip daddr 10.204.5.1 udp dport 53 ct state new accept
 		iifname "svcvm5" ip daddr 10.204.5.1 tcp dport 53 ct state new accept
 		iifname "svcvm7" ip daddr 10.204.7.1 udp dport 53 ct state new accept
 		iifname "svcvm7" ip daddr 10.204.7.1 tcp dport 53 ct state new accept
+		iifname "svcvm9" ip daddr 10.204.9.1 udp dport 53 ct state new accept
+		iifname "svcvm9" ip daddr 10.204.9.1 tcp dport 53 ct state new accept
 		ip daddr 127.0.0.1 iifname "lo" udp dport 53 ct state new accept
 		ip daddr 127.0.0.1 iifname "lo" tcp dport 53 ct state new accept
 		ip saddr 10.10.0.100 ip daddr 10.10.0.200 iifname "wlan0" udp dport 51820 ct state new accept
@@ -747,12 +756,14 @@ table inet filter {
 		ip saddr 10.204.4.2 iifname "svcvm4" oifname "wlan0" ct state new accept
 		ip saddr 10.204.5.2 iifname "svcvm5" oifname "wlan0" ct state new accept
 		ip saddr 10.204.7.2 iifname "svcvm7" oifname "wlan0" ct state new accept
+		ip saddr 10.204.9.2 iifname "svcvm9" oifname "wlan0" ct state new accept
 		ip saddr 10.30.0.100 iifname "wg0" oifname "svcvm4" ip daddr 10.204.4.2 tcp dport 443 ct state new accept
 		ip saddr 10.30.0.100 iifname "wg0" oifname "svcvm7" ip daddr 10.204.7.2 tcp dport 4444 ct state new accept
 		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.5.2 oifname "svcvm5" tcp dport 8888 ct state new accept
 		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.6.2 oifname "svcvm6" tcp dport 8222 ct state new accept
 		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.7.2 oifname "svcvm7" tcp dport 7070 ct state new accept
 		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.8.2 oifname "svcvm8" tcp dport 8080 ct state new accept
+		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.9.2 oifname "svcvm9" tcp dport 8096 ct state new accept
 		ip saddr 10.204.8.2 iifname "svcvm8" ip daddr 10.204.7.2 oifname "svcvm7" tcp dport 7656 ct state new accept
 		ip saddr 10.204.8.2 iifname "svcvm8" ip daddr 10.204.7.2 oifname "svcvm7" tcp dport 4444 ct state new accept
 	}
@@ -778,6 +789,7 @@ table ip nat {
 		ip saddr 10.204.4.2 iifname "svcvm4" oifname "wlan0" masquerade
 		ip saddr 10.204.5.2 iifname "svcvm5" oifname "wlan0" masquerade
 		ip saddr 10.204.7.2 iifname "svcvm7" oifname "wlan0" masquerade
+		ip saddr 10.204.9.2 iifname "svcvm9" oifname "wlp1s0" masquerade
 	}
 }
 ```

@@ -830,6 +830,10 @@ Server using the `vars.selfhosted.*` variables.
 
    qBittorrent instance to use for the webui.
 
+6. Jellyfin media server `vars.selfhosted.jellyfin`
+
+   Jellyfin instance to use for the web interface.
+
 # Development
 
 ## Editors

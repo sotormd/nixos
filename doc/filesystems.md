@@ -412,11 +412,14 @@ The following directories are persisted by default:
 | `/var/lib/bitwarden_rs` | vaultwarden vault       | Data    |
 | `/var/lib/i2pd`         | i2pd router data        | Data    |
 | `/var/lib/qbt`          | qbittorrent data        | Data    |
+| `/var/lib/jellyfin`     | jellyfin data           | Data    |
+| `/var/cache/jellyfin`   | jellyfin cache          | Data    |
 | `/var/log`              | logs                    | Data    |
 | `/etc/zfs`              | needed by ZFS           | Data    |
 | `/etc/ssh`              | ssh host keys           | Data    |
-| `/srv/static`           | nginx static data       | Data    |
 | `/srv/torrents`         | qbittorrent torrents    | Data    |
+| `/srv/media`            | jellyfin media          | Data    |
+| `/srv/static`           | nginx static data       | Data    |
 
 ### Adding Directories
 

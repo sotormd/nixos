@@ -82,6 +82,8 @@ NixOS configuration for multiple hosts.
    - [SearXNG](https://github.com/searxng/searxng) search engine
    - [Vaultwarden](https://github.com/dani-garcia/vaultwarden) password manager
    - [i2pd](https://github.com/PurpleI2P/i2pd) I2P router
+   - [qBittorrent](https://github.com/qbittorrent/qBittorrent) bittorrent client
+   - [Jellyfin](https://github.com/jellyfin/jellyfin) media server
 
 <details>
 
@@ -135,6 +137,7 @@ NixOS configuration for multiple hosts.
 | certificates                  | `acme`                                                                                                   |
 | search engine                 | `searxng`                                                                                                |
 | bittorrent                    | `qbittorrent-nox`                                                                                        |
+| media server                  | `jellyfin`                                                                                               |
 | passwords                     | `vaultwarden`                                                                                            |
 | text editor                   | `emacs`, `vim`, `mousepad`                                                                               |
 | version control               | `git`                                                                                                    |
