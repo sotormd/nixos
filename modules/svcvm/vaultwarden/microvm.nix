@@ -15,9 +15,17 @@ let
     ifaces
     vsocks
     ids
+    ;
+
+  inherit (config.vars.services.vaultwarden)
+    enable
+    signups
     vcpu
     mem
+    debug
     ;
+
+  inherit (config.vars.services) nginx;
 
   vaultwarden = {
     svcvm = {
@@ -46,26 +54,21 @@ let
           }
         ];
         creds = { };
-        vcpu = vcpu.vaultwarden;
-        mem = mem.vaultwarden;
+        inherit vcpu mem;
       };
-      debug = config.vars.services.vaultwarden.debug;
+      inherit debug;
     };
-    svcfg.vaultwarden =
-      let
-        inherit (config.vars.services) nginx vaultwarden;
-      in
-      {
-        inherit (nginx) domain;
-        inherit (vaultwarden) signups;
-        id = ids.vaultwarden;
-        address = addresses.vaultwarden;
-        port = ports.vaultwarden.web-vault;
-      };
+    svcfg.vaultwarden = {
+      inherit (nginx) domain;
+      inherit signups;
+      id = ids.vaultwarden;
+      address = addresses.vaultwarden;
+      port = ports.vaultwarden.web-vault;
+    };
   };
 
 in
-lib.mkIf config.vars.services.vaultwarden.enable (
+lib.mkIf enable (
   lib.mksvcvm {
     inherit (vaultwarden) svcvm svcfg;
     inherit

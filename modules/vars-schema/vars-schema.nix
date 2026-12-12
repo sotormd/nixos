@@ -405,6 +405,12 @@ in
         debug = mkOption {
           type = types.bool;
         };
+        vcpu = mkOption {
+          type = types.int;
+        };
+        mem = mkOption {
+          type = types.int;
+        };
       };
 
       searxng = {
@@ -416,6 +422,12 @@ in
         };
         debug = mkOption {
           type = types.bool;
+        };
+        vcpu = mkOption {
+          type = types.int;
+        };
+        mem = mkOption {
+          type = types.int;
         };
       };
 
@@ -432,6 +444,12 @@ in
         debug = mkOption {
           type = types.bool;
         };
+        vcpu = mkOption {
+          type = types.int;
+        };
+        mem = mkOption {
+          type = types.int;
+        };
       };
 
       i2pd = {
@@ -443,6 +461,12 @@ in
         };
         debug = mkOption {
           type = types.bool;
+        };
+        vcpu = mkOption {
+          type = types.int;
+        };
+        mem = mkOption {
+          type = types.int;
         };
       };
 
@@ -456,6 +480,12 @@ in
         debug = mkOption {
           type = types.bool;
         };
+        vcpu = mkOption {
+          type = types.int;
+        };
+        mem = mkOption {
+          type = types.int;
+        };
       };
 
       jellyfin = {
@@ -467,6 +497,12 @@ in
         };
         debug = mkOption {
           type = types.bool;
+        };
+        vcpu = mkOption {
+          type = types.int;
+        };
+        mem = mkOption {
+          type = types.int;
         };
       };
 

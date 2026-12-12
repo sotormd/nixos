@@ -14,9 +14,16 @@ let
     gateways
     ifaces
     vsocks
+    ;
+
+  inherit (config.vars.services.searxng)
+    enable
     vcpu
     mem
+    debug
     ;
+
+  inherit (config.vars.services) nginx;
 
   searxng = {
     svcvm = {
@@ -45,24 +52,19 @@ let
         creds = {
           "searxng" = config.sops.secrets.searxng.path;
         };
-        vcpu = vcpu.searxng;
-        mem = mem.searxng;
+        inherit vcpu mem;
       };
-      debug = config.vars.services.searxng.debug;
+      inherit debug;
     };
-    svcfg.searxng =
-      let
-        inherit (config.vars.services) nginx;
-      in
-      {
-        inherit (nginx) domain;
-        bind_address = addresses.searxng;
-        port = ports.searxng.search-engine;
-      };
+    svcfg.searxng = {
+      inherit (nginx) domain;
+      bind_address = addresses.searxng;
+      port = ports.searxng.search-engine;
+    };
   };
 
 in
-lib.mkIf config.vars.services.searxng.enable (
+lib.mkIf enable (
   lib.mksvcvm {
     inherit (searxng) svcvm svcfg;
     inherit

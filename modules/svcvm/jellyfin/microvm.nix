@@ -15,9 +15,16 @@ let
     ifaces
     vsocks
     ids
+    ;
+
+  inherit (config.vars.services.jellyfin)
+    enable
     vcpu
     mem
+    debug
     ;
+
+  inherit (config.vars.services) qbt;
 
   jellyfin = {
     svcvm = {
@@ -56,7 +63,7 @@ let
             source = "/srv/media";
             mountPoint = "/srv/media";
           }
-          (lib.optional config.vars.services.qbt.enable {
+          (lib.optional qbt.enable {
             tag = "qbt-torrents";
             source = "/srv/torrents";
             mountPoint = "/srv/torrents";
@@ -64,10 +71,9 @@ let
           })
         ];
         creds = { };
-        vcpu = vcpu.jellyfin;
-        mem = mem.jellyfin;
+        inherit vcpu mem;
       };
-      debug = config.vars.services.jellyfin.debug;
+      inherit debug;
     };
     svcfg.jellyfin = {
       id = ids.jellyfin;
@@ -78,7 +84,7 @@ let
   };
 
 in
-lib.mkIf config.vars.services.jellyfin.enable (
+lib.mkIf enable (
   lib.mksvcvm {
     inherit (jellyfin) svcvm svcfg;
     inherit

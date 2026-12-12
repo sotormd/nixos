@@ -329,22 +329,4 @@
     qbt = 50080;
     jellyfin = 50090;
   };
-
-  vcpu = {
-    nginx = 1;
-    searxng = 1;
-    vaultwarden = 1;
-    i2pd = 1;
-    qbt = 1;
-    jellyfin = 4;
-  };
-
-  mem = {
-    nginx = 512;
-    searxng = 512;
-    vaultwarden = 512;
-    i2pd = 512;
-    qbt = 512;
-    jellyfin = 4096;
-  };
 }

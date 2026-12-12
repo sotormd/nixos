@@ -15,8 +15,24 @@ let
     ifaces
     vsocks
     ids
+    ;
+
+  inherit (config.vars.services.nginx)
+    enable
+    domain
+    email
+    staging
     vcpu
     mem
+    debug
+    ;
+
+  inherit (config.vars.services)
+    searxng
+    vaultwarden
+    i2pd
+    qbt
+    jellyfin
     ;
 
   nginx = {
@@ -59,13 +75,13 @@ let
             source = "/srv/static";
             mountPoint = "/srv/static";
           }
-          (lib.optional config.vars.services.qbt.enable {
+          (lib.optional qbt.enable {
             tag = "qbt-torrents";
             source = "/srv/torrents";
             mountPoint = "/srv/torrents";
             readOnly = true;
           })
-          (lib.optional config.vars.services.jellyfin.enable {
+          (lib.optional jellyfin.enable {
             tag = "jellyfin-media";
             source = "/srv/media";
             mountPoint = "/srv/media";
@@ -75,61 +91,49 @@ let
         creds = {
           "duckdns" = config.sops.secrets.duckdns.path;
         };
-        vcpu = vcpu.nginx;
-        mem = mem.nginx;
+        inherit vcpu mem;
       };
-      debug = config.vars.services.nginx.debug;
+      inherit debug;
     };
-    svcfg.nginx =
-      let
-        inherit (config.vars.services)
-          nginx
-          searxng
-          vaultwarden
-          i2pd
-          qbt
-          jellyfin
-          ;
-      in
-      {
-        inherit (nginx) domain email staging;
-        acme-id = ids.acme;
-        qbt-id = ids.qbt;
-        jellyfin-id = ids.jellyfin;
-        addr = addresses.nginx;
-        port = ports.nginx.https;
-        locations = {
-          searxng = {
-            inherit (searxng) enable allow;
-            address = addresses.searxng;
-            port = ports.searxng.search-engine;
-          };
-          vaultwarden = {
-            inherit (vaultwarden) enable allow;
-            address = addresses.vaultwarden;
-            port = ports.vaultwarden.web-vault;
-          };
-          i2pd = {
-            inherit (i2pd) enable allow;
-            address = addresses.i2pd;
-            port = ports.i2pd.web-console;
-          };
-          qbt = {
-            inherit (qbt) enable allow;
-            address = addresses.qbt;
-            port = ports.qbt.web-ui;
-          };
-          jellyfin = {
-            inherit (jellyfin) enable allow;
-            address = addresses.jellyfin;
-            port = ports.jellyfin.web-interface;
-          };
+    svcfg.nginx = {
+      inherit domain email staging;
+      acme-id = ids.acme;
+      qbt-id = ids.qbt;
+      jellyfin-id = ids.jellyfin;
+      addr = addresses.nginx;
+      port = ports.nginx.https;
+      locations = {
+        searxng = {
+          inherit (searxng) enable allow;
+          address = addresses.searxng;
+          port = ports.searxng.search-engine;
+        };
+        vaultwarden = {
+          inherit (vaultwarden) enable allow;
+          address = addresses.vaultwarden;
+          port = ports.vaultwarden.web-vault;
+        };
+        i2pd = {
+          inherit (i2pd) enable allow;
+          address = addresses.i2pd;
+          port = ports.i2pd.web-console;
+        };
+        qbt = {
+          inherit (qbt) enable allow;
+          address = addresses.qbt;
+          port = ports.qbt.web-ui;
+        };
+        jellyfin = {
+          inherit (jellyfin) enable allow;
+          address = addresses.jellyfin;
+          port = ports.jellyfin.web-interface;
         };
       };
+    };
   };
 
 in
-lib.mkIf config.vars.services.nginx.enable (
+lib.mkIf enable (
   lib.mksvcvm {
     inherit (nginx) svcvm svcfg;
     inherit

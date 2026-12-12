@@ -15,8 +15,13 @@ let
     ifaces
     vsocks
     ids
+    ;
+
+  inherit (config.vars.services.i2pd)
+    enable
     vcpu
     mem
+    debug
     ;
 
   i2pd = {
@@ -46,10 +51,9 @@ let
           }
         ];
         creds = { };
-        vcpu = vcpu.i2pd;
-        mem = mem.i2pd;
+        inherit vcpu mem;
       };
-      debug = config.vars.services.i2pd.debug;
+      inherit debug;
     };
     svcfg.i2pd =
       let
@@ -74,7 +78,7 @@ let
   };
 
 in
-lib.mkIf config.vars.services.i2pd.enable (
+lib.mkIf enable (
   lib.mksvcvm {
     inherit (i2pd) svcvm svcfg;
     inherit

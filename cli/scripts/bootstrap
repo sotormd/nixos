@@ -795,6 +795,8 @@ the following values have been populated from the installation environment
     # domain is a duckdns domain
     # allow is a private CIDR (wireguard)
     # debug is whether to allow debugging
+    # vcpu is number of vcpus
+    # mem is memory in MB
     nginx = {
       enable = false;
       staging = false;
@@ -802,6 +804,8 @@ the following values have been populated from the installation environment
       domain = "example.duckdns.org";
       allow = "10.20.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
 
     # searxng metasearch engine
@@ -809,10 +813,14 @@ the following values have been populated from the installation environment
     #
     # allow is a private CIDR (wireguard)
     # debug is whether to allow debugging
+    # vcpu is number of vcpus
+    # mem is memory in MB
     searxng = {
       enable = false;
       allow = "10.20.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
 
     # vaultwarden password manager
@@ -821,11 +829,15 @@ the following values have been populated from the installation environment
     # signups is whether to allow new signups
     # allow is a private CIDR (wireguard)
     # debug is whether to allow debugging
+    # vcpu is number of vcpus
+    # mem is memory in MB
     vaultwarden = {
       enable = false;
       signups = false;
       allow = "10.20.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
 
     # i2pd router
@@ -833,10 +845,14 @@ the following values have been populated from the installation environment
     #
     # allow is a private CIDR (wireguard)
     # debug is whether to allow debugging
+    # vcpu is number of vcpus
+    # mem is memory in MB
     i2pd = {
       enable = false;
       allow = "10.20.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
 
     # qbittorrent bittorrent client
@@ -844,10 +860,14 @@ the following values have been populated from the installation environment
     #
     # allow is a private CIDR (wireguard)
     # debug is whether to allow debugging
+    # vcpu is number of vcpus
+    # mem is memory in MB
     qbt = {
       enable = false;
       allow = "10.20.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
 
     # jellyfin media server
@@ -855,10 +875,14 @@ the following values have been populated from the installation environment
     #
     # allow is a private CIDR (wireguard)
     # debug is whether to allow debugging
+    # vcpu is number of vcpus
+    # mem is memory in MB
     jellyfin = {
       enable = false;
       allow = "10.20.0.2/32";
       debug = true;
+      vcpu = 2;
+      mem = 2049;
     };
 
   };

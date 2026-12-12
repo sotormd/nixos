@@ -15,8 +15,13 @@ let
     ifaces
     vsocks
     ids
+    ;
+
+  inherit (config.vars.services.qbt)
+    enable
     vcpu
     mem
+    debug
     ;
 
   qbt = {
@@ -52,10 +57,9 @@ let
           }
         ];
         creds = { };
-        vcpu = vcpu.qbt;
-        mem = mem.qbt;
+        inherit vcpu mem;
       };
-      debug = config.vars.services.qbt.debug;
+      inherit debug;
     };
     svcfg.qbt = {
       id = ids.qbt;
@@ -70,7 +74,7 @@ let
   };
 
 in
-lib.mkIf config.vars.services.qbt.enable (
+lib.mkIf enable (
   lib.mksvcvm {
     inherit (qbt) svcvm svcfg;
     inherit
