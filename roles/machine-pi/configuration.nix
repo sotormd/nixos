@@ -42,12 +42,14 @@ in
     modes = {
       roaming.enable = lib.mkForce false;
       gnome.enable = lib.mkForce false;
+      pantheon.enable = lib.mkForce false;
     };
     selfhosted = {
       searxng.enable = lib.mkForce false;
       vaultwarden.enable = lib.mkForce false;
       i2pd.enable = lib.mkForce false;
       qbt.enable = lib.mkForce false;
+      jellyfin.enable = lib.mkForce false;
     };
     services = {
       nginx.enable = lib.mkForce false;
@@ -55,6 +57,7 @@ in
       vaultwarden.enable = lib.mkForce false;
       i2pd.enable = lib.mkForce false;
       qbt.enable = lib.mkForce false;
+      jellyfin.enable = lib.mkForce false;
     };
   };
 
