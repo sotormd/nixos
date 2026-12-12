@@ -15,6 +15,8 @@ let
     ifaces
     vsocks
     ids
+    vcpu
+    mem
     ;
 
   i2pd = {
@@ -44,6 +46,8 @@ let
           }
         ];
         creds = { };
+        vcpu = vcpu.i2pd;
+        mem = mem.i2pd;
       };
       debug = config.vars.services.i2pd.debug;
     };

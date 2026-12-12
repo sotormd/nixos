@@ -15,6 +15,8 @@ let
     ifaces
     vsocks
     ids
+    vcpu
+    mem
     ;
 
   qbt = {
@@ -50,6 +52,8 @@ let
           }
         ];
         creds = { };
+        vcpu = vcpu.qbt;
+        mem = mem.qbt;
       };
       debug = config.vars.services.qbt.debug;
     };

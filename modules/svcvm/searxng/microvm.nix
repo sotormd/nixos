@@ -14,6 +14,8 @@ let
     gateways
     ifaces
     vsocks
+    vcpu
+    mem
     ;
 
   searxng = {
@@ -43,6 +45,8 @@ let
         creds = {
           "searxng" = config.sops.secrets.searxng.path;
         };
+        vcpu = vcpu.searxng;
+        mem = mem.searxng;
       };
       debug = config.vars.services.searxng.debug;
     };

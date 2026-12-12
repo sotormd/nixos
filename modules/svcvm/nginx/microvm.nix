@@ -15,6 +15,8 @@ let
     ifaces
     vsocks
     ids
+    vcpu
+    mem
     ;
 
   nginx = {
@@ -67,6 +69,8 @@ let
         creds = {
           "duckdns" = config.sops.secrets.duckdns.path;
         };
+        vcpu = vcpu.nginx;
+        mem = mem.nginx;
       };
       debug = config.vars.services.nginx.debug;
     };

@@ -6,13 +6,12 @@
   # - svcfg service configuration
   mksvcvm =
     {
+      svcvm, # not part of module system as options because im lazy and its internal
+      svcfg, # part of module system as options because it is consumed by services
       inputs,
       self,
       pkgs,
       lib,
-      svcvm, # not part of module system as options because im lazy and its internal
-      svcfg, # part of module system as options because it is consumed by services
-      ...
     }:
     let
       inherit (svcvm)
@@ -77,7 +76,13 @@
 
                 # credentials - for sharing sops-nix stuff
                 # additional shares - eg, service data... ownership should be set using tmpfiles
-                inherit (vm) creds shares;
+                # vcpus and memory
+                inherit (vm)
+                  creds
+                  shares
+                  vcpu
+                  mem
+                  ;
 
                 # main interface
                 interfaces = [
@@ -316,5 +321,21 @@
     vaultwarden = 50060;
     i2pd = 50070;
     qbt = 50080;
+  };
+
+  vcpu = {
+    nginx = 1;
+    searxng = 1;
+    vaultwarden = 1;
+    i2pd = 1;
+    qbt = 1;
+  };
+
+  mem = {
+    nginx = 512;
+    searxng = 512;
+    vaultwarden = 512;
+    i2pd = 512;
+    qbt = 512;
   };
 }

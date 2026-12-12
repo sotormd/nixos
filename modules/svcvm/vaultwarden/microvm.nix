@@ -15,6 +15,8 @@ let
     ifaces
     vsocks
     ids
+    vcpu
+    mem
     ;
 
   vaultwarden = {
@@ -44,6 +46,8 @@ let
           }
         ];
         creds = { };
+        vcpu = vcpu.vaultwarden;
+        mem = mem.vaultwarden;
       };
       debug = config.vars.services.vaultwarden.debug;
     };
