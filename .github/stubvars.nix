@@ -171,32 +171,44 @@
       domain = "example.duckdns.org";
       allow = "10.0.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
     searxng = {
       enable = true;
       allow = "10.0.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
     vaultwarden = {
       enable = true;
       signups = true;
       allow = "10.0.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
     i2pd = {
       enable = true;
       allow = "10.0.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
     qbt = {
       enable = true;
       allow = "10.0.0.2/32";
       debug = true;
+      vcpu = 1;
+      mem = 512;
     };
     jellyfin = {
       enable = true;
       allow = "10.0.0.2/32";
       debug = true;
+      vcpu = 2;
+      mem = 2049;
     };
   };
 
