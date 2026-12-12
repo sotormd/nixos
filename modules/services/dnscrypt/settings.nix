@@ -12,6 +12,7 @@ let
     nginx
     searxng
     i2pd
+    jellyfin
     ;
   inherit (config.vars.network) hostapd;
   inherit (lib) gateways;
@@ -41,6 +42,7 @@ lib.mkIf dnscrypt.enable {
         (o nginx.enable "${gateways.nginx}:53")
         (o searxng.enable "${gateways.searxng}:53")
         (o i2pd.enable "${gateways.i2pd}:53")
+        (o jellyfin.enable "${gateways.jellyfin}:53")
 
       ];
 
