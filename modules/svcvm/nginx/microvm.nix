@@ -60,9 +60,15 @@ let
             mountPoint = "/srv/static";
           }
           (lib.optional config.vars.services.qbt.enable {
-            tag = "qbt-data";
+            tag = "qbt-torrents";
             source = "/srv/torrents";
             mountPoint = "/srv/torrents";
+            readOnly = true;
+          })
+          (lib.optional config.vars.services.jellyfin.enable {
+            tag = "jellyfin-media";
+            source = "/srv/media";
+            mountPoint = "/srv/media";
             readOnly = true;
           })
         ];
@@ -82,12 +88,14 @@ let
           vaultwarden
           i2pd
           qbt
+          jellyfin
           ;
       in
       {
         inherit (nginx) domain email staging;
         acme-id = ids.acme;
         qbt-id = ids.qbt;
+        jellyfin-id = ids.jellyfin;
         addr = addresses.nginx;
         port = ports.nginx.https;
         locations = {
@@ -110,6 +118,11 @@ let
             inherit (qbt) enable allow;
             address = addresses.qbt;
             port = ports.qbt.web-ui;
+          };
+          jellyfin = {
+            inherit (jellyfin) enable allow;
+            address = addresses.jellyfin;
+            port = ports.jellyfin.web-interface;
           };
         };
       };

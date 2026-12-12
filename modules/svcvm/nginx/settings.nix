@@ -72,7 +72,8 @@ in
     users = {
       nginx.extraGroups = [
         "acme"
-        "torrents"
+        "qbt-torrents"
+        "jellyfin-media"
       ];
       acme = {
         uid = nginx.acme-id;
@@ -83,8 +84,11 @@ in
       acme = {
         gid = nginx.acme-id;
       };
-      torrents = {
+      qbt-torrents = {
         gid = nginx.qbt-id;
+      };
+      jellyfin-media = {
+        gid = nginx.jellyfin-id;
       };
     };
   };

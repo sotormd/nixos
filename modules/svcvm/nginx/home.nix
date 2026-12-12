@@ -14,6 +14,7 @@ let
     vaultwarden
     i2pd
     qbt
+    jellyfin
     ;
 
   homepageText = createHome {
@@ -38,6 +39,11 @@ let
           short = "qb";
           full = "qbittorrent";
           url = "https://${nginx.domain}/qbt/";
+        })
+        (lib.optional jellyfin.enable {
+          short = "jf";
+          full = "jellyfin";
+          url = "https://${nginx.domain}/jellyfin/";
         })
       ])
     ];

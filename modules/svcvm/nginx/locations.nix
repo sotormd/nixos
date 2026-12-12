@@ -7,6 +7,7 @@ let
     vaultwarden
     i2pd
     qbt
+    jellyfin
     ;
 in
 {
@@ -75,6 +76,23 @@ in
       alias = "/srv/torrents/";
       extraConfig = ''
         allow ${qbt.allow};
+        deny all;
+        autoindex on;
+      '';
+    };
+
+    "/jellyfin/" = lib.mkIf jellyfin.enable {
+      proxyPass = "http://${jellyfin.address}:${toString jellyfin.port}";
+      extraConfig = ''
+        allow ${jellyfin.allow};
+        deny all;
+      '';
+    };
+
+    "/media/" = lib.mkIf jellyfin.enable {
+      alias = "/srv/media/";
+      extraConfig = ''
+        allow ${jellyfin.allow};
         deny all;
         autoindex on;
       '';
