@@ -350,6 +350,14 @@ in
           type = duckdnsDomain;
         };
       };
+      jellyfin = {
+        enable = mkOption {
+          type = types.bool;
+        };
+        domain = mkOption {
+          type = duckdnsDomain;
+        };
+      };
     };
 
     services = {
@@ -439,6 +447,18 @@ in
       };
 
       qbt = {
+        enable = mkOption {
+          type = types.bool;
+        };
+        allow = mkOption {
+          type = privateCidr;
+        };
+        debug = mkOption {
+          type = types.bool;
+        };
+      };
+
+      jellyfin = {
         enable = mkOption {
           type = types.bool;
         };

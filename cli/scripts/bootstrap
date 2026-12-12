@@ -526,10 +526,18 @@ elif [ "$VERB" == "vars" ]; then
       domain = "example.duckdns.org";
     };
 
-    # qBittorrent bittorrent client
+    # qbittorrent bittorrent client
     # used for webui
     # domain is a duckdns domain
     qbt = {
+      enable = false;
+      domain = "example.duckdns.org";
+    };
+
+    # jellyfin media server
+    # used for web interface
+    # domain is a duckdns domain
+    jellyfin = {
       enable = false;
       domain = "example.duckdns.org";
     };
@@ -837,6 +845,17 @@ the following values have been populated from the installation environment
     # allow is a private CIDR (wireguard)
     # debug is whether to allow debugging
     qbt = {
+      enable = false;
+      allow = "10.20.0.2/32";
+      debug = true;
+    };
+
+    # jellyfin media server
+    # svcvm service
+    #
+    # allow is a private CIDR (wireguard)
+    # debug is whether to allow debugging
+    jellyfin = {
       enable = false;
       allow = "10.20.0.2/32";
       debug = true;
