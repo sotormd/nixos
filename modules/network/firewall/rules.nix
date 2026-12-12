@@ -28,6 +28,7 @@ let
     vaultwarden
     i2pd
     qbt
+    jellyfin
     ;
 
   o = lib.optionalString;
@@ -92,8 +93,8 @@ let
 
     # dnscrypt resolver
     (o (hostapd.enable && dnscrypt.enable) ''
-      iifname "${hostapd.interface}" ip daddr ${hostapd.address} udp dport 53 ct state new accept
-      iifname "${hostapd.interface}" ip daddr ${hostapd.address} tcp dport 53 ct state new accept
+      iifname "${hostapd.interface}" ip daddr ${hostapd.address} udp dport ${toString ports.generic.dns} ct state new accept
+      iifname "${hostapd.interface}" ip daddr ${hostapd.address} tcp dport ${toString ports.generic.dns} ct state new accept
     '')
 
   ];
@@ -167,9 +168,9 @@ let
 
     (o config.virtualisation.libvirtd.enable ''
       iifname "virbr*" ct state established,related accept
-      iifname "virbr*" tcp dport 53 ct state new accept
-      iifname "virbr*" udp dport 53 ct state new accept
-      iifname "virbr*" udp dport 67 ct state new accept
+      iifname "virbr*" tcp dport ${toString ports.generic.dns} ct state new accept
+      iifname "virbr*" udp dport ${toString ports.generic.dns} ct state new accept
+      iifname "virbr*" udp dport ${toString ports.generic.dhcp} ct state new accept
     '')
 
   ];
@@ -217,21 +218,31 @@ let
       iifname "${ifaces.qbt}" ct state established,related accept
     '')
 
+    (o jellyfin.enable ''
+      iifname "${ifaces.jellyfin}" ct state established,related accept
+    '')
+
     # for dnscrypt resolver
+    # only for svcvms with internet access
 
     (o (nginx.enable && dnscrypt.enable) ''
-      iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} udp dport 53 ct state new accept
-      iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} tcp dport 53 ct state new accept
+      iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} udp dport ${toString ports.dnscrypt.dns} ct state new accept
+      iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
     '')
 
     (o (searxng.enable && dnscrypt.enable) ''
-      iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} udp dport 53 ct state new accept
-      iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} tcp dport 53 ct state new accept
+      iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} udp dport ${toString ports.dnscrypt.dns} ct state new accept
+      iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
     '')
 
     (o (i2pd.enable && dnscrypt.enable) ''
-      iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} udp dport 53 ct state new accept
-      iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} tcp dport 53 ct state new accept
+      iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} udp dport ${toString ports.dnscrypt.dns} ct state new accept
+      iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
+    '')
+
+    (o (jellyfin.enable && dnscrypt.enable) ''
+      iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} udp dport ${toString ports.dnscrypt.dns} ct state new accept
+      iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
     '')
 
   ];
@@ -264,6 +275,10 @@ let
       ip saddr ${addresses.i2pd} iifname "${ifaces.i2pd}" oifname "${interface}" ct state new accept
     '')
 
+    (o jellyfin.enable ''
+      ip saddr ${addresses.jellyfin} iifname "${ifaces.jellyfin}" oifname "${interface}" ct state new accept
+    '')
+
   ];
 
   # required for VMs to access other VMs
@@ -287,6 +302,11 @@ let
     # nginx vm -> qbt vm, for webui
     (o (nginx.enable && qbt.enable) ''
       ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${addresses.qbt} oifname "${ifaces.qbt}" tcp dport ${toString ports.qbt.web-ui} ct state new accept
+    '')
+
+    # nginx vm -> jellyfin vm, for web interface
+    (o (nginx.enable && jellyfin.enable) ''
+      ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${addresses.jellyfin} oifname "${ifaces.jellyfin}" tcp dport ${toString ports.jellyfin.web-interface} ct state new accept
     '')
 
     # qbt vm -> i2pd vm, for sam and http-proxy
@@ -341,6 +361,12 @@ let
       iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
     '')
 
+    # jellyfin -> generic resolver
+    (o (jellyfin.enable && !dnscrypt.enable) ''
+      iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+      iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    '')
+
   ];
 
   # required for VM to access internet
@@ -356,6 +382,10 @@ let
 
     (o i2pd.enable ''
       ip saddr ${addresses.i2pd} iifname "${ifaces.i2pd}" oifname "${interface}" masquerade
+    '')
+
+    (o jellyfin.enable ''
+      ip saddr ${addresses.jellyfin} iifname "${ifaces.jellyfin}" oifname "${interface}" masquerade
     '')
 
   ];
