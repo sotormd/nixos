@@ -27,6 +27,7 @@ in
       vaultwarden.enable = lib.mkForce false;
       i2pd.enable = lib.mkForce false;
       qbt.enable = lib.mkForce false;
+      jellyfin.enable = lib.mkForce false;
     };
   };
 
@@ -39,6 +40,7 @@ in
       impermanenceRequired = [
         config.vars.modes.roaming.enable
         config.vars.modes.gnome.enable
+        config.vars.modes.pantheon.enable
       ];
       servicesDisabled = [
         config.vars.services.nginx.enable
@@ -46,6 +48,7 @@ in
         config.vars.services.vaultwarden.enable
         config.vars.services.i2pd.enable
         config.vars.services.qbt.enable
+        config.vars.services.jellyfin.enable
       ];
     in
     [

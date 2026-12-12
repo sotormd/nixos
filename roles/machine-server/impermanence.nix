@@ -22,11 +22,20 @@ lib.mkIf config.vars.features.impermanence.enable {
       # qbt data
       "/var/lib/qbt"
 
-      # nginx static data
-      "/srv/static"
-
       # qbt torrents
       "/srv/torrents"
+
+      # jellyfin data
+      "/var/lib/jellyfin"
+
+      # jellyfin cache
+      "/var/cache/jellyfin"
+
+      # jellyfin media
+      "/srv/media"
+
+      # nginx static data
+      "/srv/static"
 
     ]
 

@@ -190,6 +190,9 @@
     # vaultwarden password manager
     svcvm.vaultwarden = _: { imports = [ ./svcvm/vaultwarden ]; };
 
+    # jellyfin media server
+    svcvm.jellyfin = _: { imports = [ ./svcvm/jellyfin ]; };
+
     # kiosk-style compositor
     sway.cage = _: { imports = [ ./sway/cage ]; };
 

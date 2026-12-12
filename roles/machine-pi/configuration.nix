@@ -69,10 +69,12 @@ in
         config.vars.selfhosted.vaultwarden.enable
         config.vars.selfhosted.i2pd.enable
         config.vars.selfhosted.qbt.enable
+        config.vars.selfhosted.jellyfin.enable
       ];
       modesDisabled = [
         config.vars.modes.roaming.enable
         config.vars.modes.gnome.enable
+        config.vars.modes.pantheon.enable
       ];
       servicesDisabled = [
         config.vars.services.nginx.enable
@@ -80,6 +82,7 @@ in
         config.vars.services.vaultwarden.enable
         config.vars.services.i2pd.enable
         config.vars.services.qbt.enable
+        config.vars.services.jellyfin.enable
       ];
       gitUndefined = [
         config.vars.user.git.name

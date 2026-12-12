@@ -13,7 +13,8 @@ let
     || services.searxng.enable
     || services.vaultwarden.enable
     || services.i2pd.enable
-    || services.qbt.enable;
+    || services.qbt.enable
+    || services.jellyfin.enable;
 in
 {
   # server needs to forward packets
@@ -43,6 +44,7 @@ in
           vaultwarden
           i2pd
           qbt
+          jellyfin
           ;
         step = "10";
       in
@@ -84,6 +86,13 @@ in
             '')
           }
           ${
+            (lib.optionalString jellyfin.enable ''
+              sleep ${step}
+              echo "starting jellyfin"
+              systemctl start svcvm@jellyfin
+            '')
+          }
+          ${
             (lib.optionalString nginx.enable ''
               sleep ${step}
               echo "starting nginx"
@@ -105,6 +114,7 @@ in
         systemctl stop svcvm@vaultwarden || true
         systemctl stop svcvm@i2pd || true
         systemctl stop svcvm@qbt || true
+        systemctl stop svcvm@jellyfin || true
         systemctl stop svcvm@nginx || true
       '';
     };
@@ -139,12 +149,14 @@ in
     modes = {
       roaming.enable = lib.mkForce false;
       gnome.enable = lib.mkForce false;
+      pantheon.enable = lib.mkForce false;
     };
     selfhosted = {
       searxng.enable = lib.mkForce false;
       vaultwarden.enable = lib.mkForce false;
       i2pd.enable = lib.mkForce false;
       qbt.enable = lib.mkForce false;
+      jellyfin.enable = lib.mkForce false;
     };
   };
 
@@ -156,6 +168,7 @@ in
         services.searxng.enable
         services.i2pd.enable
         services.qbt.enable
+        services.jellyfin.enable
       ];
       i2pdRequired = [
         services.qbt.enable
@@ -165,10 +178,12 @@ in
         config.vars.selfhosted.vaultwarden.enable
         config.vars.selfhosted.i2pd.enable
         config.vars.selfhosted.qbt.enable
+        config.vars.selfhosted.jellyfin.enable
       ];
       modesDisabled = [
         config.vars.modes.roaming.enable
         config.vars.modes.gnome.enable
+        config.vars.modes.pantheon.enable
       ];
       gitUndefined = [
         config.vars.user.git.name
@@ -188,6 +203,7 @@ in
             - vaultwarden
             - i2pd
             - qbt
+            - jellyfin
         '';
       }
       {

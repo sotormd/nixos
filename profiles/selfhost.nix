@@ -10,5 +10,6 @@ in
     svcvm.qbt
     svcvm.searxng
     svcvm.vaultwarden
+    svcvm.jellyfin
   ];
 }
