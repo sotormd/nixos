@@ -38,6 +38,13 @@ let
           url = "https://${vars.selfhosted.qbt.domain}/qbt/";
         }
       ])
+      (lib.optional vars.selfhosted.jellyfin.enable [
+        {
+          short = "jf";
+          full = "jellyfin";
+          url = "https://${vars.selfhosted.qbt.domain}/jellyfin/";
+        }
+      ])
     ])
 
     "separator"
@@ -64,6 +71,11 @@ let
         url = "https://monkeytype.com";
       }
       {
+        short = "lf";
+        full = "lastfm";
+        url = "https://last.fm";
+      }
+      {
         short = "np";
         full = "nix packages";
         url = "https://search.nixos.org/packages?channel=unstable&from=0&size=50&sort=relevance&type=packages";
@@ -83,12 +95,17 @@ let
         full = "arch wiki";
         url = "https://wiki.archlinux.org/title/Main_page";
       }
+      {
+        short = "wk";
+        full = "wikipedia";
+        url = "https://en.wikipedia.org/wiki/Main_Page";
+      }
     ]
   ];
 
   homepageHtml = createHome {
     inherit layout;
-    n = 4;
+    n = 5;
     colors = {
       inherit (colors.homepage)
         bg
