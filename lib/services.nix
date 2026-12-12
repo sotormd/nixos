@@ -269,6 +269,7 @@
   ports = rec {
     generic = {
       dns = 53;
+      dhcp = 67;
       https = 443;
     };
     dnscrypt.dns = generic.dns;
@@ -281,6 +282,7 @@
       web-console = 7070;
     };
     qbt.web-ui = 8080;
+    jellyfin.web-interface = 8096;
   };
 
   addresses = {
@@ -289,6 +291,7 @@
     vaultwarden = "10.204.6.2";
     i2pd = "10.204.7.2";
     qbt = "10.204.8.2";
+    jellyfin = "10.204.9.2";
   };
 
   gateways = {
@@ -297,6 +300,7 @@
     vaultwarden = "10.204.6.1";
     i2pd = "10.204.7.1";
     qbt = "10.204.8.1";
+    jellyfin = "10.204.9.1";
   };
 
   ifaces = {
@@ -306,6 +310,7 @@
     vaultwarden = "svcvm6";
     i2pd = "svcvm7";
     qbt = "svcvm8";
+    jellyfin = "svcvm9";
   };
 
   vsocks = {
@@ -314,6 +319,7 @@
     vaultwarden = 6;
     i2pd = 7;
     qbt = 8;
+    jellyfin = 9;
   };
 
   ids = {
@@ -321,6 +327,7 @@
     vaultwarden = 50060;
     i2pd = 50070;
     qbt = 50080;
+    jellyfin = 50090;
   };
 
   vcpu = {
@@ -329,6 +336,7 @@
     vaultwarden = 1;
     i2pd = 1;
     qbt = 1;
+    jellyfin = 4;
   };
 
   mem = {
@@ -337,5 +345,6 @@
     vaultwarden = 512;
     i2pd = 512;
     qbt = 512;
+    jellyfin = 4096;
   };
 }
