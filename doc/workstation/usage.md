@@ -893,6 +893,8 @@ Various language toolchains are installed, including:
 - `cabal`
 - `stack`
 - `go`
+- `ocaml`
+- `dune`
 - `rustc`
 - `cargo`
 - `python3`
