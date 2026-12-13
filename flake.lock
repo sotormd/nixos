@@ -22,11 +22,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791105421,
-        "narHash": "sha256-j1ewcsjRIED9wJ4QBOH2j2yK6hdbmihELQ7PUEiXfWc=",
+        "lastModified": 1797143756,
+        "narHash": "sha256-RQfBz4Kp4ZrUCEi6zzaJL3Rjj0kNvRnHvtVhX8WorAg=",
         "owner": "sotormd",
         "repo": "emacs",
-        "rev": "fb397a0a45e93f3edd99274baa05540ab99739fd",
+        "rev": "8323908c180618af37dd8f43b623af6a92e1a1e2",
         "type": "github"
       },
       "original": {
