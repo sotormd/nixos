@@ -60,7 +60,6 @@ for more information.
 
 The following services are available:
 
-- [dnscrypt-proxy](#dnscrypt-proxy)
 - [SSH Server](#ssh-server)
 - [NGINX](#nginx)
 - [SearXNG](#searxng)
@@ -68,26 +67,6 @@ The following services are available:
 - [I2PD](#i2pd)
 - [qBittorrent](#qbittorrent)
 - [Jellyfin](#jellyfin)
-
-## dnscrypt-proxy
-
-DNS server for DoH and an additional
-[StevenBlack](https://github.com/stevenblack/hosts) blocklist.
-
-### Enabling
-
-Enabled using `vars.services.dnscrypt.enable`.
-
-### Ports
-
-Open on loopback `127.0.0.1`:
-
-1. `53/tcp` dns
-2. `53/udp` dns
-
-These ports are also opened on:
-
-1. svcvm gateways for nginx, searxng and i2pd, if enabled.
 
 ## SSH Server
 
@@ -460,8 +439,26 @@ svcvm ssh nginx
 
 Networking is configured using `vars.network`.
 
+1. [DNS](#dns)
 1. [Wireless](#wireless)
-2. [WireGuard](#wireguard)
+1. [WireGuard](#wireguard)
+
+## DNS
+
+dnscrypt-proxy is used for DoH, along with an additional
+[StevenBlack](https://github.com/stevenblack/hosts) blocklist.
+
+Queries for `*.home.arpa` and `*.lan` are forwarded to the
+`vars.network.resolver.lan-forward` address.
+
+Listens on loopback `127.0.0.1`:
+
+1. `53/tcp` dns
+2. `53/udp` dns
+
+These ports are also opened on:
+
+1. svcvm gateways for NGINX, SearXNG, I2PD and Jellyfin
 
 ## Wireless
 

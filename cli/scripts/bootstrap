@@ -354,8 +354,17 @@ elif [ "$VERB" == "vars" ]; then
   # networking options
   network = {
 
-    # primary DNS resolver
-    resolver = "10.0.0.3";
+    # primary DNS resolver using dnscrypt-proxy DoH
+    # loopback service that listens on 127.0.0.1:53
+    resolver = {
+
+      # sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
+      stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
+
+      # address to forward *.home.arpa and *.lan queries
+      lan-forward = "10.20.0.1";
+
+    };
 
     # wpa_supplicant wireless networking
     wireless = {
@@ -547,15 +556,6 @@ elif [ "$VERB" == "vars" ]; then
   # service toggles
   services = {
 
-    # dnscrypt-proxy DoH
-    # loopback service
-    #
-    # stamp is a sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
-    dnscrypt = {
-      enable = true;
-      stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
-    };
-
     # ssh server
     # lan service
     #
@@ -712,8 +712,19 @@ the following values have been populated from the installation environment
   # networking options
   network = {
 
-    # primary DNS resolver
-    resolver = "127.0.0.1";
+
+    # primary DNS resolver using dnscrypt-proxy DoH
+    # loopback service that listens on 127.0.0.1:53
+    # and on gateways of all svcvms
+    resolver = {
+
+      # sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
+      stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
+
+      # address to forward *.home.arpa and *.lan queries
+      lan-forward = "10.204.10.2";
+
+    };
 
     # wpa_supplicant wireless networking
     wireless = {
@@ -739,7 +750,7 @@ the following values have been populated from the installation environment
     wireguard = {
 
       # wireguard address
-      address = "10.20.0.2";
+      address = "10.20.0.1";
 
       # wireguard port
       port = 51820;
@@ -764,15 +775,6 @@ the following values have been populated from the installation environment
 
   # service toggles
   services = {
-
-    # dnscrypt-proxy DoH
-    # loopback service
-    #
-    # stamp is a sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
-    dnscrypt = {
-      enable = true;
-      stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
-    };
 
     # ssh server
     # lan service
@@ -1015,8 +1017,17 @@ the following values have been populated from the installation environment
   # networking options
   network = {
 
-    # primary DNS resolver
-    resolver = "10.0.0.3";
+    # primary DNS resolver using dnscrypt-proxy DoH
+    # loopback service that listens on 127.0.0.1:53
+    resolver = {
+
+      # sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
+      stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
+
+      # address to forward *.home.arpa and *.lan queries
+      lan-forward = "10.20.0.2";
+
+    };
 
     # wpa_supplicant wireless networking
     wireless = {
@@ -1049,7 +1060,7 @@ the following values have been populated from the installation environment
       enable = false;
 
       # wireguard address
-      address = "10.20.0.2";
+      address = "10.20.0.3";
 
       # wireguard port
       port = 51820;
@@ -1106,15 +1117,6 @@ the following values have been populated from the installation environment
 
   # service toggles
   services = {
-
-    # dnscrypt-proxy DoH
-    # loopback service
-    #
-    # stamp is a sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
-    dnscrypt = {
-      enable = true;
-      stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
-    };
 
     # ssh server
     # lan service

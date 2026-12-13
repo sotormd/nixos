@@ -1,8 +1,8 @@
-{ config, lib, ... }:
+{ lib, ... }:
 
 let
   text = ''
-    nameserver ${config.vars.network.resolver}
+    nameserver 127.0.0.1
     nameserver 1.1.1.1
     nameserver 1.0.0.1
   '';

@@ -538,7 +538,7 @@ Notable changes from the default configuration:
 - all selfhosted features are disabled
 - wireguard is disabled
 - configured wired network is disabled
-- ssh always disabled, dnscrypt-proxy always enabled
+- sshd is disabled
 - firewall is relaxed, loopback communication is allowed
 
 Roaming Mode can be used by booting into the `roaming` specialisation from the
@@ -559,7 +559,7 @@ Notable changes from the default configuration:
 - all selfhosted features are disabled
 - wireguard is disabled
 - configured wired network is disabled
-- ssh always disabled, dnscrypt-proxy always enabled
+- sshd is disabled
 - firewall is relaxed, loopback communication is allowed
 
 GNOME Mode can be enabled using `vars.modes.gnome.enable` and used by booting
@@ -579,28 +579,7 @@ for more information.
 
 # Services
 
-1. [dnscrypt-proxy](#dnscrypt-proxy)
-2. [SSH Server](#ssh-server)
-
-## dnscrypt-proxy
-
-DNS server for DoH and an additional
-[StevenBlack](https://github.com/stevenblack/hosts) blocklist.
-
-### Enabling
-
-Enabled using `vars.services.dnscrypt.enable`.
-
-### Ports
-
-Open on loopback `127.0.0.1`:
-
-1. `53/tcp` dns
-2. `53/udp` dns
-
-These ports are also opened on:
-
-1. Hostapd gateway `vars.network.hostapd.address`, if hostapd is enabled.
+1. [SSH Server](#ssh-server)
 
 ## SSH Server
 
@@ -656,10 +635,28 @@ For `vars.services.ssh`
 
 Networking is configured using `vars.network`.
 
+1. [DNS](#dns)
 1. [Wireless](#wireless)
-2. [WireGuard](#wireguard)
-3. [Hostapd](#hostapd)
-4. [Wired](#wired)
+1. [WireGuard](#wireguard)
+1. [Hostapd](#hostapd)
+1. [Wired](#wired)
+
+## DNS
+
+dnscrypt-proxy is used for DoH, along with an additional
+[StevenBlack](https://github.com/stevenblack/hosts) blocklist.
+
+Queries for `*.home.arpa` and `*.lan` are forwarded to the
+`vars.network.resolver.lan-forward` address.
+
+Listens on loopback `127.0.0.1`:
+
+1. `53/tcp` dns
+2. `53/udp` dns
+
+These ports are also opened on:
+
+1. Hostapd gateway `vars.network.hostapd.address`, if hostapd is enabled.
 
 ## Wireless
 

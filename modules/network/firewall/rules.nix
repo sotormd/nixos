@@ -9,7 +9,6 @@ let
     ;
 
   inherit (config.vars.network)
-    resolver
     wireless
     wireguard
     hostapd
@@ -21,7 +20,6 @@ let
   inherit (config.vars.network.wireless) interface address;
 
   inherit (config.vars.services)
-    dnscrypt
     ssh
     nginx
     searxng
@@ -92,9 +90,9 @@ let
   hostapd-input = mkRules [
 
     # dnscrypt resolver
-    (o (hostapd.enable && dnscrypt.enable) ''
-      iifname "${hostapd.interface}" ip daddr ${hostapd.address} udp dport ${toString ports.generic.dns} ct state new accept
-      iifname "${hostapd.interface}" ip daddr ${hostapd.address} tcp dport ${toString ports.generic.dns} ct state new accept
+    (o hostapd.enable ''
+      iifname "${hostapd.interface}" ip daddr ${hostapd.address} udp dport ${toString ports.dnscrypt.dns} ct state new accept
+      iifname "${hostapd.interface}" ip daddr ${hostapd.address} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
     '')
 
   ];
@@ -112,10 +110,10 @@ let
   hostapd-nat-prerouting = mkRules [
 
     # generic resolver
-    (o (hostapd.enable && !dnscrypt.enable) ''
-      iifname "${hostapd.interface}" ip daddr ${hostapd.address} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-      iifname "${hostapd.interface}" ip daddr ${hostapd.address} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-    '')
+    # (o (hostapd.enable && !dnscrypt.enable) ''
+    #  iifname "${hostapd.interface}" ip daddr ${hostapd.address} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    #  iifname "${hostapd.interface}" ip daddr ${hostapd.address} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    # '')
 
   ];
 
@@ -135,10 +133,11 @@ let
 
   lo-services = mkRules [
 
-    (o dnscrypt.enable ''
+    # dnscrypt-proxy dns
+    ''
       ip daddr 127.0.0.1 iifname "lo" udp dport ${toString ports.dnscrypt.dns} ct state new accept
       ip daddr 127.0.0.1 iifname "lo" tcp dport ${toString ports.dnscrypt.dns} ct state new accept
-    '')
+    ''
 
   ];
 
@@ -225,22 +224,22 @@ let
     # for dnscrypt resolver
     # only for svcvms with internet access
 
-    (o (nginx.enable && dnscrypt.enable) ''
+    (o nginx.enable ''
       iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} udp dport ${toString ports.dnscrypt.dns} ct state new accept
       iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
     '')
 
-    (o (searxng.enable && dnscrypt.enable) ''
+    (o searxng.enable ''
       iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} udp dport ${toString ports.dnscrypt.dns} ct state new accept
       iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
     '')
 
-    (o (i2pd.enable && dnscrypt.enable) ''
+    (o i2pd.enable ''
       iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} udp dport ${toString ports.dnscrypt.dns} ct state new accept
       iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
     '')
 
-    (o (jellyfin.enable && dnscrypt.enable) ''
+    (o jellyfin.enable ''
       iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} udp dport ${toString ports.dnscrypt.dns} ct state new accept
       iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
     '')
@@ -344,28 +343,28 @@ let
     '')
 
     # nginx -> generic resolver
-    (o (nginx.enable && !dnscrypt.enable) ''
-      iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-      iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-    '')
+    # (o (nginx.enable && !dnscrypt.enable) ''
+    #   iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    #   iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    # '')
 
     # searxng -> generic resolver
-    (o (searxng.enable && !dnscrypt.enable) ''
-      iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-      iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-    '')
+    # (o (searxng.enable && !dnscrypt.enable) ''
+    #   iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    #   iifname "${ifaces.searxng}" ip daddr ${gateways.searxng} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    # '')
 
     # i2pd -> generic resolver
-    (o (i2pd.enable && !dnscrypt.enable) ''
-      iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-      iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-    '')
+    # (o (i2pd.enable && !dnscrypt.enable) ''
+    #   iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    #   iifname "${ifaces.i2pd}" ip daddr ${gateways.i2pd} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    # '')
 
     # jellyfin -> generic resolver
-    (o (jellyfin.enable && !dnscrypt.enable) ''
-      iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-      iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
-    '')
+    # (o (jellyfin.enable && !dnscrypt.enable) ''
+    #   iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} udp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    #   iifname "${ifaces.jellyfin}" ip daddr ${gateways.jellyfin} tcp dport ${toString ports.generic.dns} dnat to ${resolver}:${toString ports.generic.dns}
+    # '')
 
   ];
 

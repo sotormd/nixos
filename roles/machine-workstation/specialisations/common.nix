@@ -41,7 +41,6 @@
 
   vars = {
     network = {
-      resolver = lib.mkForce "127.0.0.1";
       wireless.enable = lib.mkForce false;
       wireguard.enable = lib.mkForce false;
       hostapd.enable = lib.mkForce false;
@@ -54,7 +53,6 @@
       qbt.enable = lib.mkForce false;
     };
     services = {
-      dnscrypt.enable = lib.mkForce true;
       ssh.enable = lib.mkForce false;
     };
   };

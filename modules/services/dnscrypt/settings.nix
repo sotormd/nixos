@@ -8,18 +8,17 @@
 
 let
   inherit (config.vars.services)
-    dnscrypt
     nginx
     searxng
     i2pd
     jellyfin
     ;
-  inherit (config.vars.network) hostapd;
+  inherit (config.vars.network) resolver hostapd;
   inherit (lib) gateways;
 
   o = lib.optional;
 in
-lib.mkIf dnscrypt.enable {
+{
   services.dnscrypt-proxy = {
 
     # do not use options from the
@@ -91,10 +90,16 @@ lib.mkIf dnscrypt.enable {
         )
       );
 
+      # forwarding rules for lan and home.arpa
+      forwarding_rules = pkgs.writeText "dnscrypt-proxy-forwarding-rules" ''
+        lan ${resolver.lan-forward}
+        home.arpa ${resolver.lan-forward}
+      '';
+
       # DoH
       # get stamps from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
       server_names = [ "default" ];
-      static.default.stamp = dnscrypt.stamp;
+      static.default.stamp = resolver.stamp;
 
     };
   };

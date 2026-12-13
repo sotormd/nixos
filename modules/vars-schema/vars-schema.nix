@@ -151,8 +151,13 @@ in
 
     network = {
 
-      resolver = mkOption {
-        type = types.str;
+      resolver = {
+        stamp = mkOption {
+          type = types.str;
+        };
+        lan-forward = mkOption {
+          type = privateAddr;
+        };
       };
 
       wireless = {
@@ -361,15 +366,6 @@ in
     };
 
     services = {
-
-      dnscrypt = {
-        enable = mkOption {
-          type = types.bool;
-        };
-        stamp = mkOption {
-          type = types.str;
-        };
-      };
 
       ssh = {
         enable = mkOption {
