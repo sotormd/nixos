@@ -67,7 +67,10 @@
   };
 
   network = {
-    resolver = "10.0.0.3";
+    resolver = {
+      stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
+      lan-forward = "10.0.0.3";
+    };
     wireless = {
       enable = true;
       interface = "wlp1s0";
@@ -152,10 +155,6 @@
   };
 
   services = {
-    dnscrypt = {
-      enable = true;
-      stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
-    };
     ssh = {
       enable = true;
       allow = "10.0.0.2/32";
