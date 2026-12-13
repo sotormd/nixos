@@ -178,6 +178,9 @@
     # invisible internet protocol daemon
     svcvm.i2pd = _: { imports = [ ./svcvm/i2pd ]; };
 
+    # jellyfin media server
+    svcvm.jellyfin = _: { imports = [ ./svcvm/jellyfin ]; };
+
     # nginx web server
     svcvm.nginx = _: { imports = [ ./svcvm/nginx ]; };
 
@@ -189,9 +192,6 @@
 
     # vaultwarden password manager
     svcvm.vaultwarden = _: { imports = [ ./svcvm/vaultwarden ]; };
-
-    # jellyfin media server
-    svcvm.jellyfin = _: { imports = [ ./svcvm/jellyfin ]; };
 
     # kiosk-style compositor
     sway.cage = _: { imports = [ ./sway/cage ]; };
