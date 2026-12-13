@@ -67,6 +67,7 @@ The following services are available:
 - [Vaultwarden](#vaultwarden)
 - [I2PD](#i2pd)
 - [qBittorrent](#qbittorrent)
+- [Jellyfin](#jellyfin)
 
 ## dnscrypt-proxy
 
