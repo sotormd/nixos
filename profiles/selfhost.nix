@@ -6,10 +6,10 @@ in
 {
   imports = [
     svcvm.i2pd
+    svcvm.jellyfin
     svcvm.nginx
     svcvm.qbt
     svcvm.searxng
     svcvm.vaultwarden
-    svcvm.jellyfin
   ];
 }
