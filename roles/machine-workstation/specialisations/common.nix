@@ -51,6 +51,7 @@
       vaultwarden.enable = lib.mkForce false;
       i2pd.enable = lib.mkForce false;
       qbt.enable = lib.mkForce false;
+      jellyfin.enable = lib.mkForce false;
     };
     services = {
       ssh.enable = lib.mkForce false;
