@@ -112,6 +112,9 @@
               services.resolved.enable = lib.mkForce false;
               networking.resolvconf.enable = false;
               environment.etc."resolv.conf".text = lib.mkForce "nameserver ${network.resolver}";
+
+              # certificates
+              security.pki.certificates = network.certificates;
             }
 
             # service readiness indicators
@@ -283,6 +286,8 @@
     };
     qbt.web-ui = 8080;
     jellyfin.web-interface = 8096;
+    bind9.dns = generic.dns;
+    step-ca.https = generic.https;
   };
 
   addresses = {
@@ -292,6 +297,8 @@
     i2pd = "10.204.7.2";
     qbt = "10.204.8.2";
     jellyfin = "10.204.9.2";
+    bind9 = "10.204.10.2";
+    step-ca = "10.204.11.2";
   };
 
   gateways = {
@@ -301,6 +308,8 @@
     i2pd = "10.204.7.1";
     qbt = "10.204.8.1";
     jellyfin = "10.204.9.1";
+    bind9 = "10.204.10.1";
+    step-ca = "10.204.11.1";
   };
 
   ifaces = {
@@ -311,6 +320,8 @@
     i2pd = "svcvm7";
     qbt = "svcvm8";
     jellyfin = "svcvm9";
+    bind9 = "svcvm10";
+    step-ca = "svcvm11";
   };
 
   vsocks = {
@@ -320,6 +331,8 @@
     i2pd = 7;
     qbt = 8;
     jellyfin = 9;
+    bind9 = 10;
+    step-ca = 11;
   };
 
   ids = {
@@ -328,5 +341,7 @@
     i2pd = 50070;
     qbt = 50080;
     jellyfin = 50090;
+    bind9 = 50100;
+    step-ca = 50110;
   };
 }

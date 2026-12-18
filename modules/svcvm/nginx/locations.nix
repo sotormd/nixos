@@ -11,13 +11,13 @@ let
     ;
 in
 {
-  services.nginx.virtualHosts.${nginx.domain}.locations = {
+  services.nginx.virtualHosts = {
 
-    "/static/" = {
+    "static.${nginx.domain}".locations."/" = {
       alias = "/srv/static/";
     };
 
-    "/searxng/" = lib.mkIf searxng.enable {
+    "searxng.${nginx.domain}".locations."/" = lib.mkIf searxng.enable {
       proxyPass = "http://${searxng.address}:${toString searxng.port}";
       extraConfig = ''
         allow ${searxng.allow};
@@ -25,7 +25,7 @@ in
       '';
     };
 
-    "/vaultwarden/" = lib.mkIf vaultwarden.enable {
+    "vaultwarden.${nginx.domain}".locations."/" = lib.mkIf vaultwarden.enable {
       proxyPass = "http://${vaultwarden.address}:${toString vaultwarden.port}";
       extraConfig = ''
         allow ${vaultwarden.allow};
@@ -38,7 +38,7 @@ in
       '';
     };
 
-    "/i2pd/" = lib.mkIf i2pd.enable {
+    "i2pd.${nginx.domain}".locations."/" = lib.mkIf i2pd.enable {
       proxyPass = "http://${i2pd.address}:${toString i2pd.port}";
       extraConfig = ''
         allow ${i2pd.allow};
@@ -48,16 +48,10 @@ in
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-
-        sub_filter_once off;
-        sub_filter '/?' '/i2pd/?';
-        sub_filter 'href="/' 'href="/i2pd/';
-        sub_filter 'action="/' 'action="/i2pd/';
-        sub_filter 'src="/' 'src="/i2pd/';
       '';
     };
 
-    "/qbt/" = lib.mkIf qbt.enable {
+    "qbt.${nginx.domain}".locations."/" = lib.mkIf qbt.enable {
       proxyPass = "http://${qbt.address}:${toString qbt.port}";
       extraConfig = ''
         allow ${qbt.allow};
@@ -68,11 +62,10 @@ in
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_redirect off;
-        rewrite ^/qbt(/.*)$ $1 break;
       '';
     };
 
-    "/torrents/" = lib.mkIf qbt.enable {
+    "torrents.${nginx.domain}".locations."/" = lib.mkIf qbt.enable {
       alias = "/srv/torrents/";
       extraConfig = ''
         allow ${qbt.allow};
@@ -81,7 +74,7 @@ in
       '';
     };
 
-    "/jellyfin/" = lib.mkIf jellyfin.enable {
+    "jellyfin.${nginx.domain}".locations."/" = lib.mkIf jellyfin.enable {
       proxyPass = "http://${jellyfin.address}:${toString jellyfin.port}";
       extraConfig = ''
         allow ${jellyfin.allow};
@@ -89,12 +82,20 @@ in
       '';
     };
 
-    "/media/" = lib.mkIf jellyfin.enable {
+    "media.${nginx.domain}".locations."/" = lib.mkIf jellyfin.enable {
       alias = "/srv/media/";
       extraConfig = ''
         allow ${jellyfin.allow};
         deny all;
         autoindex on;
+      '';
+    };
+
+    "ca.${nginx.domain}".locations."/" = lib.mkIf step-ca.enable {
+      proxyPass = "https://${step-ca.address}:${toString step-ca.port}";
+      extraConfig = ''
+        allow ${step-ca.allow};
+        deny all;
       '';
     };
 

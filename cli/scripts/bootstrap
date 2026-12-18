@@ -361,10 +361,14 @@ elif [ "$VERB" == "vars" ]; then
       # sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
       stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
 
-      # address to forward *.home.arpa and *.lan queries
-      lan-forward = "10.20.0.1";
+      # address to forward *.home.arpa queries
+      home-arpa-forward = "10.20.0.1";
 
     };
+
+    # certificates
+    # contents of additional CA certificates
+    certificates = [ ];
 
     # wpa_supplicant wireless networking
     wireless = {
@@ -511,44 +515,44 @@ elif [ "$VERB" == "vars" ]; then
 
     # searxng metasearch engine
     # used for web searches
-    # domain is a duckdns domain
+    # domain is a home.arpa domain
     searxng = {
       enable = false;
-      domain = "example.duckdns.org";
+      domain = "searxng.example.home.arpa";
     };
 
     # vaultwarden password manager
     # used for web vault
-    # domain is a duckdns domain
+    # domain is a home.arpa domain
     vaultwarden = {
       enable = false;
-      domain = "example.duckdns.org";
+      domain = "vaultwarden.example.home.arpa";
     };
 
     # i2pd router
     # used for webconsole and HTTP proxy
     # address is a private address
-    # domain is a duckdns domain
+    # domain is a i2pd.home.arpa domain
     i2pd = {
       enable = false;
       address = "10.0.0.3";
-      domain = "example.duckdns.org";
+      domain = "i2pd.example.home.arpa";
     };
 
     # qbittorrent bittorrent client
     # used for webui
-    # domain is a duckdns domain
+    # domain is a home.arpa domain
     qbt = {
       enable = false;
-      domain = "example.duckdns.org";
+      domain = "qbt.example.home.arpa";
     };
 
     # jellyfin media server
     # used for web interface
-    # domain is a duckdns domain
+    # domain is a home.arpa domain
     jellyfin = {
       enable = false;
-      domain = "example.duckdns.org";
+      domain = "jellyfin.example.home.arpa";
     };
 
   };
@@ -712,7 +716,6 @@ the following values have been populated from the installation environment
   # networking options
   network = {
 
-
     # primary DNS resolver using dnscrypt-proxy DoH
     # loopback service that listens on 127.0.0.1:53
     # and on gateways of all svcvms
@@ -721,10 +724,15 @@ the following values have been populated from the installation environment
       # sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
       stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
 
-      # address to forward *.home.arpa and *.lan queries
-      lan-forward = "10.204.10.2";
+      # address to forward *.home.arpa queries
+      # set it to 10.204.10.2 to use bind9 svcvm from this host
+      home-arpa-forward = "10.204.10.2";
 
     };
+
+    # certificates
+    # contents of additional CA certificates
+    certificates = [ ];
 
     # wpa_supplicant wireless networking
     wireless = {
@@ -789,102 +797,167 @@ the following values have been populated from the installation environment
       allow = "10.0.0.4/32";
     };
 
-    # nginx web server
-    # svcvm service
     #
-    # staging is to use Let's Encrypt staging
-    # email is address used for acme
-    # domain is a duckdns domain
-    # allow is a private CIDR (wireguard)
-    # debug is whether to allow debugging
-    # vcpu is number of vcpus
-    # mem is memory in MB
+    # svcvm services
+    #
+    # toplevel options:
+    # allow  - a private CIDR (wireguard)
+    #
+    # config options:
+    # service-specific configuration options
+    #
+    # vm options:
+    # vm.debug - whether to allow debugging, this allows
+    #            ssh from host to svcvm using vsock
+    # vm.vcpu  - number of vcpus to provision
+    # vm.mem   - memory to provision (in MB)
+
+    # nginx web server
+    # svcvm service 10.204.4.2
     nginx = {
       enable = false;
-      staging = false;
-      email = "example@example";
-      domain = "example.duckdns.org";
       allow = "10.20.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+
+      config = {
+
+        # home.arpa domain to use for nginx
+	# services are exposed as subdomains
+	# eg, searxng.example.home.arpa
+        domain = "example.home.arpa";
+
+	# acme for ssl certificates
+	acme = {
+
+	  # email to use for acme
+	  email = "example@example";
+
+	  # certificate authority to contact
+	  # set this to 10.204.11.2 to use step-ca from this host
+	  # otherwise, set this to the home.arp domain (nginx over wireguard)
+	  # of another step-ca instance. eg, ca.someotherhost.home.arpa
+	  ca = "10.204.11.2";
+
+	  # authoritative name server to contact
+	  # set this to 10.204.10.2 to use bind9 from this host
+	  # otherwise, set this to the private address (wireguard)
+	  # of another bind9 instance
+	  ns = "10.204.10.2";
+
+	};
+	
+      };
+
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
 
     # searxng metasearch engine
-    # svcvm service
-    #
-    # allow is a private CIDR (wireguard)
-    # debug is whether to allow debugging
-    # vcpu is number of vcpus
-    # mem is memory in MB
+    # svcvm service 10.204.5.2
     searxng = {
       enable = false;
       allow = "10.20.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
 
     # vaultwarden password manager
-    # svcvm service
-    #
-    # signups is whether to allow new signups
-    # allow is a private CIDR (wireguard)
-    # debug is whether to allow debugging
-    # vcpu is number of vcpus
-    # mem is memory in MB
+    # svcvm service 10.204.6.2
     vaultwarden = {
       enable = false;
-      signups = false;
       allow = "10.20.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+
+      # whether to allow new signups
+      config.signups = false;
+
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
 
     # i2pd router
-    # svcvm service
-    #
-    # allow is a private CIDR (wireguard)
-    # debug is whether to allow debugging
-    # vcpu is number of vcpus
-    # mem is memory in MB
+    # svcvm service 10.204.7.2
     i2pd = {
       enable = false;
       allow = "10.20.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
 
     # qbittorrent bittorrent client
-    # svcvm service
-    #
-    # allow is a private CIDR (wireguard)
-    # debug is whether to allow debugging
-    # vcpu is number of vcpus
-    # mem is memory in MB
+    # svcvm service 10.204.8.2
     qbt = {
       enable = false;
       allow = "10.20.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+
+      # i2p instance to use
+      # set this to 10.204.7.2 to use i2pd from this host
+      # otherwise, set this to the private address (wireguard)
+      # of another i2pd instance
+      config.i2p = "10.204.7.2";
+
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
 
     # jellyfin media server
-    # svcvm service
-    #
-    # allow is a private CIDR (wireguard)
-    # debug is whether to allow debugging
-    # vcpu is number of vcpus
-    # mem is memory in MB
+    # svcvm service 10.204.9.2
     jellyfin = {
       enable = false;
       allow = "10.20.0.2/32";
-      debug = true;
-      vcpu = 2;
-      mem = 2049;
+      vm = {
+        debug = true;
+        vcpu = 2;
+        mem = 2049;
+      };
+    };
+
+    # bind9 authoritative name server
+    # svcvm service 10.204.10.2
+    bind9 = {
+      enable = false;
+      allow = "10.20.0.2/32";
+
+      # entries for .home.arpa
+      config.home-arpa-zones = {
+        "loopback.home.arpa" = "127.0.0.1";
+      };
+
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
+    };
+
+    # step-ca certificate authority
+    # svcvm service 10.204.11.2
+    step-ca = {
+      enable = false;
+      allow = "10.20.0.2/32";
+
+      # root certificate contents
+      config.root = ''
+      '';
+
+      vm = {
+        debug = true;
+	vcpu = 1;
+	mem = 512;
+      };
     };
 
   };
@@ -1024,10 +1097,14 @@ the following values have been populated from the installation environment
       # sDNS stamp from https://download.dnscrypt.info/dnscrypt-resolvers/json/public-resolvers.json
       stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
 
-      # address to forward *.home.arpa and *.lan queries
-      lan-forward = "10.20.0.2";
+      # address to forward *.home.arpa queries
+      home-arpa-forward = "10.20.0.2";
 
     };
+
+    # certificates
+    # contents of additional CA certificates
+    certificates = [ ];
 
     # wpa_supplicant wireless networking
     wireless = {
@@ -1225,23 +1302,8 @@ elif [ "$VERB" == "sops" ]; then
     fi
 
     if [ -z "${SECRETS_HOSTAPD_PASSWORD:-}" ]; then
-        echo "SECRETS_HOSTAPD_PASSWORD unset, using user input"
-
-        while true; do
-            echo "Set hostapd network password"
-            read -sp "Enter password  : " PASSWORD1
-            echo
-            read -sp "Confirm password: " PASSWORD2
-            echo
-            echo
-
-            if [ "$PASSWORD1" == "$PASSWORD2" ]; then
-                SECRETS_HOSTAPD_PASSWORD="$PASSWORD1"
-                break
-            else
-                echo "Passwords do not match, try again"
-            fi
-        done
+        echo "SECRETS_HOSTAPD_PASSWORD unset, generating new"
+	SECRETS_HOSTAPD_PASSWORD=$(head -c 64 /dev/urandom | sha256sum | awk '{print substr($0, 1, 20)}')
     fi
 
     if [ -z "${SECRETS_SEED_KEY:-}" ]; then
@@ -1256,15 +1318,34 @@ elif [ "$VERB" == "sops" ]; then
 
     if [[ "${ROLE:-}" =~ ^(server)$ ]]; then
 
-        if [ -z "${SECRETS_DUCKDNS_TOKEN:-}" ]; then
-            echo "SECRETS_DUCKDNS_TOKEN unset, left empty"
-            SECRETS_DUCKDNS_TOKEN=""
+        if [ -z "${SECRETS_BIND9_TOKEN:-}" ]; then
+            echo "SECRETS_BIND9_TOKEN unset, generating new"
+            SECRETS_BIND9_TOKEN="$(openssl rand -base64 32)"
         fi
 
         if [ -z "${SECRETS_SEARXNG_KEY:-}" ]; then
             echo "SECRETS_SEARXNG_KEY unset, generating new"
-            SECRETS_SEARXNG_KEY=$(head -c 64 /dev/urandom | sha256sum | cut -d ' ' -f1)
+            SECRETS_SEARXNG_KEY=$(head -c 64 /dev/urandom | sha256sum | awk '{print $1}')
         fi
+
+        if [ -z "${SECRETS_STEPCA_INTERMEDIATE_PASSWORD:-}" ]; then
+            echo "SECRETS_STEPCA_INTERMEDIATE_PASSWORD unset, generating new"
+            SECRETS_STEPCA_INTERMEDIATE_PASSWORD=$(head -c 64 /dev/urandom | sha256sum | awk '{print $1}')
+        fi
+
+        if [ -z "${SECRETS_STEPCA_ROOT_KEY:-}" ]; then
+            echo "SECRETS_STEPCA_ROOT_KEY unset, generating new"
+	    echo "... public certificate will be saved to /tmp/step-ca/root_ca.crt"
+
+	    mkdir -p /tmp/step-ca
+	    workdir=$(mktemp -d)
+	    openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$workdir/root_ca.key"
+	    openssl req -new -x509 -key "$workdir/root_ca.key" -sha256 -days 3650 -out /tmp/stepca/root_ca.crt -subj "/CN=step-ca Private Root CA" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
+
+	    SECRETS_STEPCA_ROOT_KEY=$(cat "$workdir/root_ca.key")
+	    shred "$workdir/root_ca.key"
+	    rm -rf "$workdir"
+        fi	
 
     fi
 
@@ -1331,37 +1412,38 @@ EOF
     if [[ "${ROLE:-}" =~ ^(workstation|pi)$ ]]; then
 
         cat > "$TEMP_SECRETS" <<EOF
-hashedPassword: $SECRETS_HASHED_PASSWORD
+hashedPassword: "$SECRETS_HASHED_PASSWORD"
 
-wireguard: $SECRETS_WIREGUARD_KEY
+wireguard: "$SECRETS_WIREGUARD_KEY"
 
-wireless: |
-  psk=$SECRETS_WIRELESS_PASSWORD
+wireless: "psk=$SECRETS_WIRELESS_PASSWORD"
 
-hostapd: $SECRETS_HOSTAPD_PASSWORD
+hostapd: "$SECRETS_HOSTAPD_PASSWORD"
 
-seed: $SECRETS_SEED_KEY
+seed: "$SECRETS_SEED_KEY"
 EOF
 
     elif [[ "${ROLE:-}" =~ ^(server)$ ]]; then
 
         cat > "$TEMP_SECRETS" <<EOF
-hashedPassword: $SECRETS_HASHED_PASSWORD
+hashedPassword: "$SECRETS_HASHED_PASSWORD"
 
-wireguard: $SECRETS_WIREGUARD_KEY
+wireguard: "$SECRETS_WIREGUARD_KEY"
 
-wireless: |
-  psk=$SECRETS_WIRELESS_PASSWORD
+wireless: "psk=$SECRETS_WIRELESS_PASSWORD"
 
-hostapd: $SECRETS_HOSTAPD_PASSWORD
+hostapd: "$SECRETS_HOSTAPD_PASSWORD"
 
-seed: $SECRETS_SEED_KEY
+seed: "$SECRETS_SEED_KEY"
 
-duckdns: |
-  DUCKDNS_TOKEN=$SECRETS_DUCKDNS_TOKEN
+bind9: "$SECRETS_BIND9_TOKEN"
 
-searxng: |
-  SEARXNG_SECRET=$SECRETS_SEARXNG_KEY
+searxng: "SEARXNG_SECRET=$SECRETS_SEARXNG_KEY"
+
+step-ca-intermediate-password = "$SECRETS_STEPCA_INTERMEDIATE_PASSWORD"
+
+step-ca-root-key = |
+  $SECRETS_STEPCA_ROOT_KEY
 EOF
 
     fi
