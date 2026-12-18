@@ -1,7 +1,21 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
   inherit (config.svcfg) nginx;
+  inherit (config.svcfg.nginx.locations)
+    searxng
+    vaultwarden
+    i2pd
+    qbt
+    jellyfin
+    step-ca
+    ;
+  o = lib.optional;
 in
 {
   services.nginx = {
@@ -22,12 +36,29 @@ in
     '';
 
     # address
-    virtualHosts.${nginx.domain}.listen = [
-      {
-        inherit (nginx) addr port;
-        ssl = true;
-      }
-    ];
+    virtualHosts =
+      lib.genAttrs
+        (lib.flatten [
+          nginx.domain
+          (o searxng.enable "searxng.${nginx.domain}")
+          (o vaultwarden.enable "vaultwarden.${nginx.domain}")
+          (o i2pd.enable "i2pd.${nginx.domain}")
+          (o qbt.enable "qbt.${nginx.domain}")
+          (o qbt.enable "torrents.${nginx.domain}")
+          (o jellyfin.enable "jellyfin.${nginx.domain}")
+          (o jellyfin.enable "media.${nginx.domain}")
+          (o step-ca.enable "ca.${nginx.domain}")
+        ])
+        (_: {
+          useACMEHost = nginx.domain;
+          onlySSL = true;
+          listen = [
+            {
+              inherit (nginx) addr port;
+              ssl = true;
+            }
+          ];
+        });
 
   };
 
@@ -76,19 +107,19 @@ in
         "jellyfin-media"
       ];
       acme = {
-        uid = nginx.acme-id;
+        uid = nginx.ids.acme;
         group = "acme";
       };
     };
     groups = {
       acme = {
-        gid = nginx.acme-id;
+        gid = nginx.ids.acme;
       };
       qbt-torrents = {
-        gid = nginx.qbt-id;
+        gid = nginx.ids.qbt;
       };
       jellyfin-media = {
-        gid = nginx.jellyfin-id;
+        gid = nginx.ids.jellyfin;
       };
     };
   };
