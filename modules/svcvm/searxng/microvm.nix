@@ -55,9 +55,9 @@ let
       inherit debug;
     };
     svcfg.searxng = {
-      inherit (nginx) domain;
       bind_address = addresses.searxng;
       port = ports.searxng.search-engine;
+      domain = "searxng.${nginx.config.domain}";
     };
   };
 

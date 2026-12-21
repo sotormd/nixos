@@ -8,6 +8,7 @@ let
     i2pd
     qbt
     jellyfin
+    step-ca
     ;
 in
 {

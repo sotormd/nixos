@@ -40,11 +40,11 @@ let
       ];
       secrets = {
         step-ca-root-key = {
-          user = "svcvm";
+          owner = "svcvm";
           group = "kvm";
         };
         step-ca-intermediate-password = {
-          user = "svcvm";
+          owner = "svcvm";
           group = "kvm";
         };
       };
@@ -71,8 +71,8 @@ let
     };
     svcfg.step-ca = {
       id = ids.step-ca;
-      name = "ca.${nginx.domain}";
-      domain = "ca.${nginx.domain}";
+      name = "ca.${nginx.config.domain}";
+      domain = "ca.${nginx.config.domain}";
       address = addresses.step-ca;
       port = ports.step-ca.https;
       root = pkgs.writeText "root_crt" root;

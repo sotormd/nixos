@@ -44,7 +44,7 @@ let
         address = addresses.nginx;
         vsock = vsocks.nginx;
         resolver = gateways.nginx;
-        certificates = certificates ++ lib.optional step-ca.enable step-ca.root;
+        certificates = certificates ++ lib.optional step-ca.enable step-ca.config.root;
       };
       tmpfiles = [
         "d /var/lib/acme 750 ${toString ids.acme} ${toString ids.acme} -"

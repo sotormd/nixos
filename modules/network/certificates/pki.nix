@@ -5,5 +5,5 @@ let
   inherit (config.vars.services) step-ca;
 in
 {
-  security.pki.certificates = certificates ++ lib.optional step-ca.enable step-ca.root;
+  security.pki.certificates = certificates ++ lib.optional step-ca.enable step-ca.config.root;
 }

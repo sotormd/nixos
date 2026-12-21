@@ -955,8 +955,8 @@ the following values have been populated from the installation environment
 
       vm = {
         debug = true;
-	vcpu = 1;
-	mem = 512;
+        vcpu = 1;
+        mem = 512;
       };
     };
 

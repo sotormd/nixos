@@ -70,7 +70,7 @@ let
         web-console = {
           address = addresses.i2pd;
           port = ports.i2pd.web-console;
-          hostname = nginx.domain;
+          hostname = nginx.config.domain;
         };
       };
   };

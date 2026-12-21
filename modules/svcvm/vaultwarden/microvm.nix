@@ -62,7 +62,7 @@ let
       id = ids.vaultwarden;
       address = addresses.vaultwarden;
       port = ports.vaultwarden.web-vault;
-      domain = "vaultwarden.${nginx.domain}";
+      domain = "vaultwarden.${nginx.config.domain}";
     };
   };
 
