@@ -67,7 +67,7 @@ let
     DefaultSearchProviderEnabled = true;
 
     DefaultSearchProviderImageURL = lib.concatStrings (
-      choose-search "https://${vars.selfhosted.searxng.domain}/searxng/static/themes/simple/img/favicon.svg" "https://duckduckgo.com/assets/logo_header_mobile.alt.v109.svg"
+      choose-search "https://${vars.selfhosted.searxng.domain}/static/themes/simple/img/favicon.svg" "https://duckduckgo.com/assets/logo_header_mobile.alt.v109.svg"
     );
 
     DefaultSearchProviderKeyword = lib.concatStrings (choose-search ":sx" ":ddg");
@@ -75,7 +75,7 @@ let
     DefaultSearchProviderName = lib.concatStrings (choose-search "SearXNG" "DuckDuckGo");
 
     DefaultSearchProviderSearchURL = lib.concatStrings (
-      choose-search "https://${vars.selfhosted.searxng.domain}/searxng/search?q={searchTerms}" "https://duckduckgo.com/?q={searchTerms}"
+      choose-search "https://${vars.selfhosted.searxng.domain}/search?q={searchTerms}" "https://duckduckgo.com/?q={searchTerms}"
     );
 
     # disable the password manager
