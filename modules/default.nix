@@ -121,6 +121,9 @@
     # pantheon desktop
     desktop.pantheon = _: { imports = [ ./desktop/pantheon ]; };
 
+    # pki certificates
+    network.certificates = _: { imports = [ ./network/certificates ]; };
+
     # nftables firewall
     network.firewall = _: { imports = [ ./network/firewall ]; };
 
@@ -181,6 +184,9 @@
     # usbguard daemon
     services.usbguard = _: { imports = [ ./services/usbguard ]; };
 
+    # bind9 authoritative name server
+    svcvm.bind9 = _: { imports = [ ./svcvm/bind9 ]; };
+
     # invisible internet protocol daemon
     svcvm.i2pd = _: { imports = [ ./svcvm/i2pd ]; };
 
@@ -195,6 +201,9 @@
 
     # searxng metasearch engine
     svcvm.searxng = _: { imports = [ ./svcvm/searxng ]; };
+
+    # step-ca certificate authority
+    svcvm.step-ca = _: { imports = [ ./svcvm/step-ca ]; };
 
     # vaultwarden password manager
     svcvm.vaultwarden = _: { imports = [ ./svcvm/vaultwarden ]; };
