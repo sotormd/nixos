@@ -34,6 +34,9 @@ lib.mkIf config.vars.features.impermanence.enable {
       # jellyfin media
       "/srv/media"
 
+      # step-ca data
+      "/var/lib/step-ca"
+
       # nginx static data
       "/srv/static"
 

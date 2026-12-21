@@ -58,6 +58,8 @@ in
       i2pd.enable = lib.mkForce false;
       qbt.enable = lib.mkForce false;
       jellyfin.enable = lib.mkForce false;
+      bind9.enable = lib.mkForce false;
+      step-ca.enable = lib.mkForce false;
     };
   };
 
@@ -86,6 +88,8 @@ in
         config.vars.services.i2pd.enable
         config.vars.services.qbt.enable
         config.vars.services.jellyfin.enable
+        config.vars.services.bind9.enable
+        config.vars.services.step-ca.enable
       ];
       gitUndefined = [
         config.vars.user.git.name
