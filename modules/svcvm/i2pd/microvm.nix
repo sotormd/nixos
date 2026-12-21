@@ -17,12 +17,9 @@ let
     ids
     ;
 
-  inherit (config.vars.services.i2pd)
-    enable
-    vcpu
-    mem
-    debug
-    ;
+  inherit (config.vars.services.i2pd) enable;
+
+  inherit (config.vars.services.i2pd.vm) debug vcpu mem;
 
   i2pd = {
     svcvm = {
@@ -32,6 +29,7 @@ let
         address = addresses.i2pd;
         vsock = vsocks.i2pd;
         resolver = gateways.i2pd;
+        certificates = [ ];
       };
       tmpfiles = [
         "d /var/lib/i2pd 700 ${toString ids.i2pd} ${toString ids.i2pd} -"

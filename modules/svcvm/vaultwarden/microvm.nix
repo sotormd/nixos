@@ -17,13 +17,11 @@ let
     ids
     ;
 
-  inherit (config.vars.services.vaultwarden)
-    enable
-    signups
-    vcpu
-    mem
-    debug
-    ;
+  inherit (config.vars.services.vaultwarden) enable;
+
+  inherit (config.vars.services.vaultwarden.config) signups;
+
+  inherit (config.vars.services.vaultwarden.vm) debug vcpu mem;
 
   inherit (config.vars.services) nginx;
 
@@ -35,6 +33,7 @@ let
         address = addresses.vaultwarden;
         vsock = vsocks.vaultwarden;
         resolver = "127.0.0.1";
+        certificates = [ ];
       };
       tmpfiles = [
         "d /var/lib/bitwarden_rs 700 ${toString ids.vaultwarden} ${toString ids.vaultwarden} -"
@@ -59,11 +58,11 @@ let
       inherit debug;
     };
     svcfg.vaultwarden = {
-      inherit (nginx) domain;
       inherit signups;
       id = ids.vaultwarden;
       address = addresses.vaultwarden;
       port = ports.vaultwarden.web-vault;
+      domain = "vaultwarden.${nginx.domain}";
     };
   };
 
