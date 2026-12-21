@@ -169,9 +169,7 @@ in
         services.i2pd.enable
         services.qbt.enable
         services.jellyfin.enable
-      ];
-      i2pdRequired = [
-        services.qbt.enable
+        services.step-ca.enable
       ];
       selfhostedDisabled = [
         config.vars.selfhosted.searxng.enable
@@ -207,10 +205,29 @@ in
         '';
       }
       {
-        assertion = !(builtins.any (x: x) i2pdRequired) || services.i2pd.enable;
+        assertion =
+          !((network.resolver.home-arpa-forward == lib.addresses.bind9) && (!services.bind9.enable));
         message = ''
-          variables: i2pd must be enabled if any dependent service is enabled
-            - qbt
+          variables: vars.network.resolver.home-arpa-forward is set to bind9's svcvm address, but bind9 is not enabled on this host
+        '';
+      }
+      {
+        assertion = !((services.nginx.config.acme.ns == lib.addresses.bind9) && (!services.bind9.enable));
+        message = ''
+          variables: vars.services.nginx.config.acme.ns is set to bind9's svcvm address, but bind9 is not enabled on this host
+        '';
+      }
+      {
+        assertion =
+          !((services.nginx.config.acme.ca == lib.addresses.step-ca) && (!services.step-ca.enable));
+        message = ''
+          variables: vars.services.nginx.config.acme.ca is set to step-ca's svcvm address, but step-ca is not enabled on this host
+        '';
+      }
+      {
+        assertion = !((services.qbt.config.i2p == lib.addresses.i2pd) && (!services.i2pd.enable));
+        message = ''
+          variables: vars.services.qbt.config.i2p is set to i2pd's svcvm address, but i2pd is not enabled on this host
         '';
       }
       {
