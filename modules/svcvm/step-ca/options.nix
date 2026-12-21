@@ -8,5 +8,6 @@ with lib;
     domain = mkOption { type = types.str; };
     address = mkOption { type = types.str; };
     port = mkOption { type = types.port; };
+    root = mkOption { type = types.path; };
   };
 }

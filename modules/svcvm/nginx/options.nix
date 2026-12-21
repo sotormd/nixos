@@ -30,6 +30,7 @@ in
       i2pd = locationOpts;
       qbt = locationOpts;
       jellyfin = locationOpts;
+      step-ca = locationOpts;
     };
   };
 }

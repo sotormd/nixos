@@ -93,7 +93,7 @@ in
         --name="${step-ca.name}" \
         --dns="${step-ca.domain}" \
         --dns="${step-ca.address}" \
-        --address="${step-ca.address}:${step-ca.port}" \
+        --address="${step-ca.address}:${toString step-ca.port}" \
         --root="${step-ca.root}" \
         --key="/run/credentials/@system/step-ca-root-key" \
         --provisioner="admin" \
