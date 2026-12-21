@@ -16,12 +16,9 @@ let
     vsocks
     ;
 
-  inherit (config.vars.services.searxng)
-    enable
-    vcpu
-    mem
-    debug
-    ;
+  inherit (config.vars.services.searxng) enable;
+
+  inherit (config.vars.services.searxng.vm) debug vcpu mem;
 
   inherit (config.vars.services) nginx;
 
@@ -33,6 +30,7 @@ let
         address = addresses.searxng;
         vsock = vsocks.searxng;
         resolver = gateways.searxng;
+        certificates = [ ];
       };
       tmpfiles = [ ];
       secrets = {
@@ -50,7 +48,7 @@ let
         ];
         shares = [ ];
         creds = {
-          "searxng" = config.sops.secrets.searxng.path;
+          searxng = config.sops.secrets.searxng.path;
         };
         inherit vcpu mem;
       };

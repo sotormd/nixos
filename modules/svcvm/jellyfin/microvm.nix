@@ -17,12 +17,9 @@ let
     ids
     ;
 
-  inherit (config.vars.services.jellyfin)
-    enable
-    vcpu
-    mem
-    debug
-    ;
+  inherit (config.vars.services.jellyfin) enable;
+
+  inherit (config.vars.services.jellyfin.vm) debug vcpu mem;
 
   inherit (config.vars.services) qbt;
 
@@ -34,6 +31,7 @@ let
         address = addresses.jellyfin;
         vsock = vsocks.jellyfin;
         resolver = gateways.jellyfin;
+        certificates = [ ];
       };
       tmpfiles = [
         "d /var/lib/jellyfin 700 ${toString ids.jellyfin} ${toString ids.jellyfin} -"

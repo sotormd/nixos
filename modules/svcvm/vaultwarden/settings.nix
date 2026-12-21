@@ -16,7 +16,7 @@ in
       WEB_VAULT_ENABLED = true;
       ROCKET_ADDRESS = vaultwarden.address;
       ROCKET_PORT = vaultwarden.port;
-      DOMAIN = "https://${vaultwarden.domain}/vaultwarden";
+      DOMAIN = "https://${vaultwarden.domain}";
       SENDS_ALLOWED = false;
       SIGNUPS_ALLOWED = vaultwarden.signups;
       SIGNUPS_VERIFY = false;
