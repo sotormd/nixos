@@ -37,7 +37,6 @@ in
     network.macchanger
     network.networkmanager
     services.auditd
-    services.blueman
     services.dnscrypt
     services.distrobox
     services.journald
