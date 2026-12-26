@@ -26,6 +26,7 @@ in
     core.nix
     core.packages
     core.state
+    network.certificates
     network.firewall
     network.host
     network.hostapd

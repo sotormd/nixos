@@ -11,20 +11,26 @@ let
 in
 {
   options.svcfg.nginx = {
-    acme-id = mkOption { type = types.int; };
-    qbt-id = mkOption { type = types.int; };
-    jellyfin-id = mkOption { type = types.int; };
+    ids = {
+      acme = mkOption { type = types.int; };
+      qbt = mkOption { type = types.int; };
+      jellyfin = mkOption { type = types.int; };
+    };
     addr = mkOption { type = types.str; };
     port = mkOption { type = types.port; };
-    email = mkOption { type = types.str; };
     domain = mkOption { type = types.str; };
-    staging = mkOption { type = types.bool; };
+    acme = {
+      email = mkOption { type = types.str; };
+      ca = mkOption { type = types.str; };
+      ns = mkOption { type = types.str; };
+    };
     locations = {
       searxng = locationOpts;
       vaultwarden = locationOpts;
       i2pd = locationOpts;
       qbt = locationOpts;
       jellyfin = locationOpts;
+      step-ca = locationOpts;
     };
   };
 }

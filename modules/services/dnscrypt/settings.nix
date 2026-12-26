@@ -90,10 +90,9 @@ in
         )
       );
 
-      # forwarding rules for lan and home.arpa
+      # forwarding rules for home.arpa
       forwarding_rules = pkgs.writeText "dnscrypt-proxy-forwarding-rules" ''
-        lan ${resolver.lan-forward}
-        home.arpa ${resolver.lan-forward}
+        home.arpa ${resolver.home-arpa-forward}
       '';
 
       # DoH

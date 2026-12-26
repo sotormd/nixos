@@ -69,8 +69,9 @@
   network = {
     resolver = {
       stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
-      lan-forward = "10.0.0.3";
+      home-arpa-forward = "10.0.0.3";
     };
+    certificates = [ ];
     wireless = {
       enable = true;
       interface = "wlp1s0";
@@ -133,24 +134,24 @@
   selfhosted = {
     searxng = {
       enable = true;
-      domain = "stub.duckdns.org";
+      domain = "stub.home.arpa";
     };
     vaultwarden = {
       enable = true;
-      domain = "stub.duckdns.org";
+      domain = "stub.home.arpa";
     };
     i2pd = {
       enable = true;
       address = "10.0.0.3";
-      domain = "stub.duckdns.org";
+      domain = "stub.home.arpa";
     };
     qbt = {
       enable = true;
-      domain = "stub.duckdns.org";
+      domain = "stub.home.arpa";
     };
     jellyfin = {
       enable = true;
-      domain = "stub.duckdns.org";
+      domain = "stub.home.arpa";
     };
   };
 
@@ -165,49 +166,89 @@
     };
     nginx = {
       enable = true;
-      staging = false;
-      email = "stub@stub";
-      domain = "example.duckdns.org";
       allow = "10.0.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+      config = {
+        domain = "stub.home.arpa";
+        acme = {
+          email = "stub@stub.tld";
+          ca = "10.204.11.1";
+          ns = "10.204.10.1";
+        };
+      };
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
     searxng = {
       enable = true;
       allow = "10.0.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
     vaultwarden = {
       enable = true;
-      signups = true;
+      config.signups = true;
       allow = "10.0.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
     i2pd = {
       enable = true;
       allow = "10.0.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
     qbt = {
       enable = true;
       allow = "10.0.0.2/32";
-      debug = true;
-      vcpu = 1;
-      mem = 512;
+      config.i2p = "10.204.7.2";
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
     jellyfin = {
       enable = true;
       allow = "10.0.0.2/32";
-      debug = true;
-      vcpu = 2;
-      mem = 2049;
+      vm = {
+        debug = true;
+        vcpu = 2;
+        mem = 2049;
+      };
+    };
+    bind9 = {
+      enable = true;
+      allow = "10.0.0.2/32";
+      config.home-arpa-zones = {
+        "loopback.home.arpa" = "127.0.0.1";
+      };
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
+    };
+    step-ca = {
+      enable = true;
+      allow = "10.0.0.2/32";
+      config.root = "";
+      vm = {
+        debug = true;
+        vcpu = 1;
+        mem = 512;
+      };
     };
   };
 

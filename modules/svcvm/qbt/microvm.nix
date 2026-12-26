@@ -17,12 +17,11 @@ let
     ids
     ;
 
-  inherit (config.vars.services.qbt)
-    enable
-    vcpu
-    mem
-    debug
-    ;
+  inherit (config.vars.services.qbt) enable;
+
+  inherit (config.vars.services.qbt.config) i2p;
+
+  inherit (config.vars.services.qbt.vm) debug vcpu mem;
 
   qbt = {
     svcvm = {
@@ -32,6 +31,7 @@ let
         address = addresses.qbt;
         vsock = vsocks.qbt;
         resolver = "127.0.0.1";
+        certificates = [ ];
       };
       tmpfiles = [
         "d /var/lib/qbt 700 ${toString ids.qbt} ${toString ids.qbt} -"
@@ -66,7 +66,7 @@ let
       address = addresses.qbt;
       port = ports.qbt.web-ui;
       i2p = {
-        address = addresses.i2pd;
+        address = i2p;
         sam-port = ports.i2pd.sam;
         http-proxy-port = ports.i2pd.http-proxy;
       };
