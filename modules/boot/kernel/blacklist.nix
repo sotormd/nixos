@@ -7,8 +7,8 @@
 
 let
   # blacklist certain kernel modules
-  list =
-    lib.flatten [
+  list = lib.flatten (
+    [
       # datagram congestion control protocol
       # manages congestion without providing reliable data delivery
       # can blacklist unless using voice-over-IP
@@ -164,7 +164,8 @@ let
       "bluetooth"
       "btusb"
 
-    ]);
+    ])
+  );
 in
 {
   boot.blacklistedKernelModules = list;
