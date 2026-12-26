@@ -46,6 +46,9 @@
     # zathura pdf reader
     apps.zathura = _: { imports = [ ./apps/zathura ]; };
 
+    # bluetooth
+    boot.bluetooth = _: { imports = [ ./boot/bluetooth ]; };
+
     # filesystems, external disks, luks, mounts
     boot.disks = _: { imports = [ ./boot/disks ]; };
 
@@ -147,6 +150,9 @@
 
     # linux audit subsystem
     services.auditd = _: { imports = [ ./services/auditd ]; };
+
+    # blueman bluetooth manager
+    services.blueman = _: { imports = [ ./services/blueman ]; };
 
     # distrobox containers
     services.distrobox = _: { imports = [ ./services/distrobox ]; };

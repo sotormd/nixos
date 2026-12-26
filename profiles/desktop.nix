@@ -1,7 +1,12 @@
 { self, ... }:
 
 let
-  inherit (self.nixosModules.modules) apps services sway;
+  inherit (self.nixosModules.modules)
+    apps
+    boot
+    services
+    sway
+    ;
 in
 {
   imports = [
@@ -17,6 +22,8 @@ in
     apps.sandbox
     apps.thunar
     apps.zathura
+    boot.bluetooth
+    services.blueman
     services.distrobox
     services.libvirtd
     services.pipewire

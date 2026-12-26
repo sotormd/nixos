@@ -17,6 +17,7 @@ in
     apps.dev
     apps.git
     apps.sandbox
+    boot.bluetooth
     boot.disks
     boot.host
     boot.kernel
@@ -36,6 +37,7 @@ in
     network.macchanger
     network.networkmanager
     services.auditd
+    services.blueman
     services.dnscrypt
     services.distrobox
     services.journald
