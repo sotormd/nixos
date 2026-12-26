@@ -216,5 +216,9 @@
     # web browser
     pkgs.w3m
 
+    # busybox
+    # low priority
+    (lib.lowPrio pkgs.busybox)
+
   ];
 }
