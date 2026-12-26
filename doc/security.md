@@ -2245,7 +2245,6 @@ covered below:
     hfsplus
     squashfs
     udf
-    overlay
     adfs
     affs
     bfs

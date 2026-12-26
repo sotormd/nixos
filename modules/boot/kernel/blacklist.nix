@@ -102,7 +102,6 @@ let
     "hfsplus"
     "squashfs"
     "udf"
-    "overlay"
     "adfs"
     "affs"
     "bfs"
