@@ -2300,6 +2300,8 @@ covered below:
 
 23. bluetooth
 
+    > Server, Pi only
+
     can blacklist unless using bluetooth
 
     ```
