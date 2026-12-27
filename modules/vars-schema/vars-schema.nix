@@ -569,6 +569,9 @@ in
           root = mkOption {
             type = types.str;
           };
+          ns = mkOption {
+            type = privateAddr;
+          };
         };
         vm = {
           debug = mkOption {

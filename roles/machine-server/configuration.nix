@@ -231,6 +231,12 @@ in
         '';
       }
       {
+        assertion = !((services.step-ca.config.ns == lib.addresses.bind9) && (!services.bind9.enable));
+        message = ''
+          variables: vars.services.step-ca.config.ns is set to bind9's svcvm address, but bind9 is not enabled on this host
+        '';
+      }
+      {
         assertion = network.wireless.enable;
         message = ''
           variables: vars.network.wireless.enable needs to be true

@@ -243,7 +243,10 @@
     step-ca = {
       enable = true;
       allow = "10.0.0.2/32";
-      config.root = "";
+      config = {
+        root = "";
+        ns = "10.204.10.2";
+      };
       vm = {
         debug = true;
         vcpu = 1;

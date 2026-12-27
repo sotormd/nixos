@@ -40,6 +40,7 @@ let
   qbtIsUsingLocalI2pd = qbt.config.i2p == addresses.i2pd;
   nginxIsUsingLocalStepCA = nginx.config.acme.ca == addresses.step-ca;
   nginxIsUsingLocalBind9 = nginx.config.acme.ns == addresses.bind9;
+  stepCAIsUsingLocalBind9 = step-ca.config.ns == addresses.bind9;
   dnscryptIsUsingLocalBind9 = resolver.home-arpa-forward == addresses.bind9;
 
   ####################################################################################################################################################################
@@ -381,6 +382,13 @@ let
       ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${addresses.i2pd} oifname "${ifaces.i2pd}" tcp dport ${toString ports.i2pd.http-proxy} ct state new accept
     '')
 
+    # step-ca vm -> bind9, for acme
+    # if step-ca uses local bind9
+    (o (step-ca.enable && bind9.enable && stepCAIsUsingLocalBind9) ''
+      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" ip daddr ${addresses.bind9} oifname "${ifaces.bind9}" udp dport ${toString ports.bind9.dns} ct state new accept
+      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" ip daddr ${addresses.bind9} oifname "${ifaces.bind9}" tcp dport ${toString ports.bind9.dns} ct state new accept
+    '')
+
   ];
 
   # [1/2] wireguard peer connectivity for svcvms (accept new)
@@ -410,6 +418,13 @@ let
     (o (qbt.enable && !qbtIsUsingLocalI2pd) ''
       ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${qbt.config.i2p} oifname "${ifaces.wireguard}" tcp dport ${toString ports.i2pd.sam} ct state new accept
       ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${qbt.config.i2p} oifname "${ifaces.wireguard}" tcp dport ${toString ports.i2pd.http-proxy} ct state new accept
+    '')
+
+    # step-ca vm -> bind9 vm, for acme
+    # if step-ca does not use local bind9
+    (o (step-ca.enable && !stepCAIsUsingLocalBind9) ''
+      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" ip daddr ${step-ca.config.ns} oifname "${ifaces.wireguard}" udp dport ${toString ports.bind9.dns} ct state new accept
+      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" ip daddr ${step-ca.config.ns} oifname "${ifaces.wireguard}" tcp dport ${toString ports.bind9.dns} ct state new accept
     '')
 
   ];
@@ -475,6 +490,10 @@ let
 
     (o (qbt.enable && !qbtIsUsingLocalI2pd) ''
       ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" oifname "${ifaces.wireguard}" masquerade
+    '')
+
+    (o (step-ca.enable && !stepCAIsUsingLocalBind9) ''
+      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" oifname "${ifaces.wireguard}" masquerade
     '')
 
   ];

@@ -949,9 +949,19 @@ the following values have been populated from the installation environment
       enable = false;
       allow = "10.20.0.2/32";
 
-      # root certificate contents
-      config.root = ''
-      '';
+      config = {
+
+        # root certificate contents
+        root = ''
+        '';
+
+        # authoritative name server to contact
+	# set this to 10.204.10.2 to use bind9 from this host
+	# otherwise, set this to the private address (wireguard)
+	# of another bind9 instance
+	ns = "10.204.10.2";
+
+      };
 
       vm = {
         debug = true;

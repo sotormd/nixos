@@ -19,7 +19,7 @@ let
 
   inherit (config.vars.services.step-ca) enable;
 
-  inherit (config.vars.services.step-ca.config) root;
+  inherit (config.vars.services.step-ca.config) root ns;
 
   inherit (config.vars.services.step-ca.vm) debug vcpu mem;
 
@@ -32,7 +32,7 @@ let
         gateway = gateways.step-ca;
         address = addresses.step-ca;
         vsock = vsocks.step-ca;
-        resolver = gateways.step-ca;
+        resolver = ns;
         certificates = [ ];
       };
       tmpfiles = [
