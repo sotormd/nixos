@@ -766,6 +766,10 @@ the following values have been populated from the installation environment
       # wireguard peers
       peers = [ ];
 
+      # private CIDR (LAN) to allow
+      # used by nftables only
+      allow = "10.0.0.4/32";
+
     };
 
   };
@@ -821,30 +825,30 @@ the following values have been populated from the installation environment
       config = {
 
         # home.arpa domain to use for nginx
-	# services are exposed as subdomains
-	# eg, searxng.example.home.arpa
+        # services are exposed as subdomains
+        # eg, searxng.example.home.arpa
         domain = "example.home.arpa";
 
-	# acme for ssl certificates
-	acme = {
+        # acme for ssl certificates
+        acme = {
 
-	  # email to use for acme
-	  email = "example@example";
+          # email to use for acme
+          email = "example@example";
 
-	  # certificate authority to contact
-	  # set this to 10.204.11.2 to use step-ca from this host
-	  # otherwise, set this to the home.arp domain (nginx over wireguard)
-	  # of another step-ca instance. eg, ca.someotherhost.home.arpa
-	  ca = "10.204.11.2";
+          # certificate authority to contact
+          # set this to 10.204.11.2 to use step-ca from this host
+          # otherwise, set this to the home.arpa domain (nginx over wireguard)
+          # of another step-ca instance. eg, ca.someotherhost.home.arpa
+          ca = "10.204.11.2";
 
-	  # authoritative name server to contact
-	  # set this to 10.204.10.2 to use bind9 from this host
-	  # otherwise, set this to the private address (wireguard)
-	  # of another bind9 instance
-	  ns = "10.204.10.2";
+          # authoritative name server to contact
+          # set this to 10.204.10.2 to use bind9 from this host
+          # otherwise, set this to the private address (wireguard)
+          # of another bind9 instance
+          ns = "10.204.10.2";
 
-	};
-	
+        };
+
       };
 
       vm = {
@@ -956,10 +960,10 @@ the following values have been populated from the installation environment
         '';
 
         # authoritative name server to contact
-	# set this to 10.204.10.2 to use bind9 from this host
-	# otherwise, set this to the private address (wireguard)
-	# of another bind9 instance
-	ns = "10.204.10.2";
+        # set this to 10.204.10.2 to use bind9 from this host
+        # otherwise, set this to the private address (wireguard)
+        # of another bind9 instance
+        ns = "10.204.10.2";
 
       };
 
@@ -1311,9 +1315,13 @@ elif [ "$VERB" == "sops" ]; then
         done
     fi
 
-    if [ -z "${SECRETS_HOSTAPD_PASSWORD:-}" ]; then
-        echo "SECRETS_HOSTAPD_PASSWORD unset, generating new"
-	SECRETS_HOSTAPD_PASSWORD=$(head -c 64 /dev/urandom | sha256sum | awk '{print substr($0, 1, 20)}')
+    if [[ "${ROLE:-}" =~ ^(workstation|pi)$ ]]; then
+
+	if [ -z "${SECRETS_HOSTAPD_PASSWORD:-}" ]; then
+            echo "SECRETS_HOSTAPD_PASSWORD unset, generating new"
+	    SECRETS_HOSTAPD_PASSWORD=$(head -c 64 /dev/urandom | sha256sum | awk '{print substr($0, 1, 20)}')
+	fi
+
     fi
 
     if [ -z "${SECRETS_SEED_KEY:-}" ]; then
@@ -1350,7 +1358,7 @@ elif [ "$VERB" == "sops" ]; then
 	    mkdir -p /tmp/step-ca
 	    workdir=$(mktemp -d)
 	    openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$workdir/root_ca.key"
-	    openssl req -new -x509 -key "$workdir/root_ca.key" -sha256 -days 3650 -out /tmp/stepca/root_ca.crt -subj "/CN=step-ca Private Root CA" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
+	    openssl req -new -x509 -key "$workdir/root_ca.key" -sha256 -days 3650 -out /tmp/step-ca/root_ca.crt -subj "/CN=step-ca Private Root CA" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
 
 	    SECRETS_STEPCA_ROOT_KEY=$(cat "$workdir/root_ca.key")
 	    shred "$workdir/root_ca.key"
@@ -1442,18 +1450,16 @@ wireguard: "$SECRETS_WIREGUARD_KEY"
 
 wireless: "psk=$SECRETS_WIRELESS_PASSWORD"
 
-hostapd: "$SECRETS_HOSTAPD_PASSWORD"
-
 seed: "$SECRETS_SEED_KEY"
 
 bind9: "$SECRETS_BIND9_TOKEN"
 
 searxng: "SEARXNG_SECRET=$SECRETS_SEARXNG_KEY"
 
-step-ca-intermediate-password = "$SECRETS_STEPCA_INTERMEDIATE_PASSWORD"
+step-ca-intermediate-password: "$SECRETS_STEPCA_INTERMEDIATE_PASSWORD"
 
-step-ca-root-key = |
-  $SECRETS_STEPCA_ROOT_KEY
+step-ca-root-key: |
+$(printf '%s\n' "$SECRETS_STEPCA_ROOT_KEY" | sed 's/^/  /')
 EOF
 
     fi
