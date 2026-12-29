@@ -16,6 +16,10 @@ in
     listenOnIpv6 = lib.mkForce [ ];
     listenOnPort = bind9.port;
     ipv4Only = true;
+
+    extraOptions = ''
+      recursion no;
+    '';
   };
 
   # start after appropriate indicators

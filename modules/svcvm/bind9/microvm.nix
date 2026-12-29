@@ -11,6 +11,7 @@ let
   inherit (lib)
     ports
     addresses
+    domains
     gateways
     ifaces
     vsocks
@@ -24,6 +25,22 @@ let
   inherit (config.vars.services.bind9.vm) debug vcpu mem;
 
   inherit (config.vars.network) wireguard;
+
+  inherit (config.vars.device) hostName;
+
+  default-zones = {
+    "loopback.${domains.suffix}" = "127.0.0.1";
+    "${domains.mkNginxDomain hostName}" = wireguard.address;
+    "*.${domains.mkNginxDomain hostName}" = wireguard.address;
+    ${domains.svcvm.nginx} = addresses.nginx;
+    ${domains.svcvm.searxng} = addresses.searxng;
+    ${domains.svcvm.vaultwarden} = addresses.vaultwarden;
+    ${domains.svcvm.i2pd} = addresses.i2pd;
+    ${domains.svcvm.qbt} = addresses.qbt;
+    ${domains.svcvm.jellyfin} = addresses.jellyfin;
+    ${domains.svcvm.bind9} = addresses.bind9;
+    ${domains.svcvm.step-ca} = addresses.step-ca;
+  };
 
   bind9 = {
     svcvm = {
@@ -58,7 +75,7 @@ let
       address = addresses.bind9;
       port = ports.bind9.dns;
       ns1 = wireguard.address;
-      inherit home-arpa-zones;
+      home-arpa-zones = default-zones // home-arpa-zones;
     };
   };
 
