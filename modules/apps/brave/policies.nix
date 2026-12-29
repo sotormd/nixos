@@ -191,10 +191,12 @@ let
     DefaultJavaScriptOptimizerSetting = 2;
     JavaScriptJitAllowedForSites = [
       vars.selfhosted.vaultwarden.domain
+      vars.selfhosted.jellyfin.domain
       "discord.com"
     ];
     JavaScriptOptimizerAllowedForSites = [
       vars.selfhosted.vaultwarden.domain
+      vars.selfhosted.jellyfin.domain
       "discord.com"
     ];
 
