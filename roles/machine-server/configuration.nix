@@ -14,7 +14,9 @@ let
     || services.vaultwarden.enable
     || services.i2pd.enable
     || services.qbt.enable
-    || services.jellyfin.enable;
+    || services.jellyfin.enable
+    || services.bind9.enable
+    || services.step-ca.enable;
 in
 {
   # server needs to forward packets
@@ -45,6 +47,8 @@ in
           i2pd
           qbt
           jellyfin
+          bind9
+          step-ca
           ;
         step = "10";
       in
@@ -57,6 +61,20 @@ in
           done
         '';
         ExecStart = pkgs.writeShellScript "start-svcvms" ''
+          ${
+            (lib.optionalString bind9.enable ''
+              sleep ${step}
+              echo "starting bind9"
+              systemctl start svcvm@bind9
+            '')
+          }
+          ${
+            (lib.optionalString step-ca.enable ''
+              sleep ${step}
+              echo "starting step-ca"
+              systemctl start svcvm@step-ca
+            '')
+          }
           ${
             (lib.optionalString searxng.enable ''
               sleep ${step}
@@ -110,6 +128,8 @@ in
     serviceConfig = {
       Type = "oneshot";
       ExecStart = pkgs.writeShellScript "stop-svcvms" ''
+        systemctl stop svcvm@bind9 || true
+        systemctl stop svcvm@step-ca || true
         systemctl stop svcvm@searxng || true
         systemctl stop svcvm@vaultwarden || true
         systemctl stop svcvm@i2pd || true
@@ -202,6 +222,7 @@ in
             - i2pd
             - qbt
             - jellyfin
+            - step-ca
         '';
       }
       {
