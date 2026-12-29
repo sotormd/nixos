@@ -14,7 +14,9 @@ let
     || services.vaultwarden.enable
     || services.i2pd.enable
     || services.qbt.enable
-    || services.jellyfin.enable;
+    || services.jellyfin.enable
+    || services.bind9.enable
+    || services.step-ca.enable;
 in
 {
   # server needs to forward packets
@@ -45,6 +47,8 @@ in
           i2pd
           qbt
           jellyfin
+          bind9
+          step-ca
           ;
         step = "10";
       in
@@ -57,6 +61,20 @@ in
           done
         '';
         ExecStart = pkgs.writeShellScript "start-svcvms" ''
+          ${
+            (lib.optionalString bind9.enable ''
+              sleep ${step}
+              echo "starting bind9"
+              systemctl start svcvm@bind9
+            '')
+          }
+          ${
+            (lib.optionalString step-ca.enable ''
+              sleep ${step}
+              echo "starting step-ca"
+              systemctl start svcvm@step-ca
+            '')
+          }
           ${
             (lib.optionalString searxng.enable ''
               sleep ${step}
@@ -110,6 +128,8 @@ in
     serviceConfig = {
       Type = "oneshot";
       ExecStart = pkgs.writeShellScript "stop-svcvms" ''
+        systemctl stop svcvm@bind9 || true
+        systemctl stop svcvm@step-ca || true
         systemctl stop svcvm@searxng || true
         systemctl stop svcvm@vaultwarden || true
         systemctl stop svcvm@i2pd || true
@@ -169,9 +189,7 @@ in
         services.i2pd.enable
         services.qbt.enable
         services.jellyfin.enable
-      ];
-      i2pdRequired = [
-        services.qbt.enable
+        services.step-ca.enable
       ];
       selfhostedDisabled = [
         config.vars.selfhosted.searxng.enable
@@ -196,6 +214,12 @@ in
     in
     [
       {
+        assertion = config.vars.device.hostName != "svcvm";
+        message = ''
+          variables: hostname cannot be "svcvm"
+        '';
+      }
+      {
         assertion = !(builtins.any (x: x) nginxRequired) || services.nginx.enable;
         message = ''
           variables: nginx must be enabled if any dependent service is enabled
@@ -204,13 +228,26 @@ in
             - i2pd
             - qbt
             - jellyfin
+            - step-ca
         '';
       }
       {
-        assertion = !(builtins.any (x: x) i2pdRequired) || services.i2pd.enable;
+        assertion = !((network.resolver.home-arpa == lib.addresses.bind9) && (!services.bind9.enable));
         message = ''
-          variables: i2pd must be enabled if any dependent service is enabled
-            - qbt
+          variables: vars.network.resolver.home-arpa is set to bind9's svcvm address, but bind9 is not enabled on this host
+        '';
+      }
+      {
+        assertion =
+          !((services.nginx.config.ca == lib.domains.svcvm.step-ca) && (!services.step-ca.enable));
+        message = ''
+          variables: vars.services.nginx.config.acme.ca is set to step-ca's svcvm domain, but step-ca is not enabled on this host
+        '';
+      }
+      {
+        assertion = !((services.qbt.config.i2p == lib.domains.svcvm.i2pd) && (!services.i2pd.enable));
+        message = ''
+          variables: vars.services.qbt.config.i2p is set to i2pd's svcvm domain, but i2pd is not enabled on this host
         '';
       }
       {

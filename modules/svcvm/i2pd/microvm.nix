@@ -11,18 +11,18 @@ let
   inherit (lib)
     ports
     addresses
+    domains
     gateways
     ifaces
     vsocks
     ids
     ;
 
-  inherit (config.vars.services.i2pd)
-    enable
-    vcpu
-    mem
-    debug
-    ;
+  inherit (config.vars.services.i2pd) enable;
+
+  inherit (config.vars.services.i2pd.vm) debug vcpu mem;
+
+  inherit (config.vars.device) hostName;
 
   i2pd = {
     svcvm = {
@@ -31,7 +31,8 @@ let
         gateway = gateways.i2pd;
         address = addresses.i2pd;
         vsock = vsocks.i2pd;
-        resolver = gateways.i2pd;
+        resolver = "127.0.0.1";
+        certificates = [ ];
       };
       tmpfiles = [
         "d /var/lib/i2pd 700 ${toString ids.i2pd} ${toString ids.i2pd} -"
@@ -72,7 +73,7 @@ let
         web-console = {
           address = addresses.i2pd;
           port = ports.i2pd.web-console;
-          hostname = nginx.domain;
+          hostname = "${domains.prefixes.i2pd}.${domains.mkNginxDomain hostName}";
         };
       };
   };

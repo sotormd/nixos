@@ -43,7 +43,7 @@ in
 
       server = {
         inherit (searxng) bind_address port;
-        base_url = "https://${searxng.domain}/searxng";
+        base_url = "https://${searxng.domain}";
         configureUwsgi = false;
         secret_key = "/run/credentials/@system/searxng";
         public_instance = false;

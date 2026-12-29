@@ -623,11 +623,12 @@ For `vars.services.ssh`
 ```nix
 {
   enable = true;
-  allow = "10.0.0.4/31"; # allow 10.0.0.4 and 10.0.0.5
+  port = 2136; # nonstandard port
   trusted-keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4BfT6bp+fl83TyrSFAerXpAq6AVmVlfUnfnPU3jHHY example@example"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH+iL2MFXNyxd3Hu6akfdOBeI6HYWE4R0LTBScTHCoyH example@example"
   ];
+  allow = "10.0.0.4/31"; # allow 10.0.0.4 and 10.0.0.5
 }
 ```
 
@@ -646,8 +647,8 @@ Networking is configured using `vars.network`.
 dnscrypt-proxy is used for DoH, along with an additional
 [StevenBlack](https://github.com/stevenblack/hosts) blocklist.
 
-Queries for `*.home.arpa` and `*.lan` are forwarded to the
-`vars.network.resolver.lan-forward` address.
+Queries for `*.home.arpa` are forwarded to the
+`vars.network.resolver.home-arpa` address.
 
 Listens on loopback `127.0.0.1`:
 
@@ -820,8 +821,7 @@ Server using the `vars.selfhosted.*` variables.
 
 4. I2PD i2p router `vars.selfhosted.i2pd`
 
-   I2PD router to use for the webconsole and HTTP proxy (for i2p-browser). The
-   HTTP proxy can be independently used with no further configuration.
+   I2PD router to use for the webconsole and HTTP proxy (for i2p-browser).
 
 5. qBittorrent bittorrent client `vars.selfhosted.qbt`
 

@@ -14,35 +14,35 @@ let
         {
           short = "sx";
           full = "searxng";
-          url = "https://${vars.selfhosted.searxng.domain}/searxng/";
+          url = "https://${vars.selfhosted.searxng.domain}";
         }
       ])
       (lib.optional vars.selfhosted.vaultwarden.enable [
         {
           short = "vw";
           full = "vaultwarden";
-          url = "https://${vars.selfhosted.vaultwarden.domain}/vaultwarden/";
+          url = "https://${vars.selfhosted.vaultwarden.domain}";
         }
       ])
       (lib.optional vars.selfhosted.i2pd.enable [
         {
           short = "ip";
           full = "i2pd";
-          url = "https://${vars.selfhosted.i2pd.domain}/i2pd/";
+          url = "https://${vars.selfhosted.i2pd.domain}";
         }
       ])
       (lib.optional vars.selfhosted.qbt.enable [
         {
           short = "qb";
           full = "qbittorrent";
-          url = "https://${vars.selfhosted.qbt.domain}/qbt/";
+          url = "https://${vars.selfhosted.qbt.domain}";
         }
       ])
       (lib.optional vars.selfhosted.jellyfin.enable [
         {
           short = "jf";
           full = "jellyfin";
-          url = "https://${vars.selfhosted.qbt.domain}/jellyfin/";
+          url = "https://${vars.selfhosted.jellyfin.domain}";
         }
       ])
     ])

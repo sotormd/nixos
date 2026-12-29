@@ -5,8 +5,9 @@ let
   partuuid = types.strMatching "([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{8}-[a-f0-9]{2})";
   uuid = types.strMatching "[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}";
   privateAddr = types.strMatching "^(10(\\.[0-9]{1,3}){3}|192\\.168(\\.[0-9]{1,3}){2}|172\\.(1[6-9]|2[0-9]|3[0-1])(\\.[0-9]{1,3}){2})$";
+  privateAddrOrLoopback = types.strMatching "^(10(\\.[0-9]{1,3}){3}|192\\.168(\\.[0-9]{1,3}){2}|172\\.(1[6-9]|2[0-9]|3[0-1])(\\.[0-9]{1,3}){2}|127\\.0\\.0\\.1)$";
   privateCidr = types.strMatching "^(10(\\.[0-9]{1,3}){3}|192\\.168(\\.[0-9]{1,3}){2}|172\\.(1[6-9]|2[0-9]|3[0-1])(\\.[0-9]{1,3}){2})/([0-9]|[12][0-9]|3[0-2])$";
-  duckdnsDomain = types.strMatching "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.duckdns\\.org$";
+  homeArpaDomain = types.strMatching "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+home\\.arpa$";
 in
 {
   options.vars = {
@@ -155,9 +156,13 @@ in
         stamp = mkOption {
           type = types.str;
         };
-        lan-forward = mkOption {
+        home-arpa = mkOption {
           type = privateAddr;
         };
+      };
+
+      certificates = mkOption {
+        type = types.listOf types.str;
       };
 
       wireless = {
@@ -325,7 +330,7 @@ in
           type = types.bool;
         };
         domain = mkOption {
-          type = duckdnsDomain;
+          type = homeArpaDomain;
         };
       };
       vaultwarden = {
@@ -333,18 +338,15 @@ in
           type = types.bool;
         };
         domain = mkOption {
-          type = duckdnsDomain;
+          type = homeArpaDomain;
         };
       };
       i2pd = {
         enable = mkOption {
           type = types.bool;
         };
-        address = mkOption {
-          type = privateAddr;
-        };
         domain = mkOption {
-          type = duckdnsDomain;
+          type = homeArpaDomain;
         };
       };
       qbt = {
@@ -352,7 +354,7 @@ in
           type = types.bool;
         };
         domain = mkOption {
-          type = duckdnsDomain;
+          type = homeArpaDomain;
         };
       };
       jellyfin = {
@@ -360,7 +362,7 @@ in
           type = types.bool;
         };
         domain = mkOption {
-          type = duckdnsDomain;
+          type = homeArpaDomain;
         };
       };
     };
@@ -386,26 +388,24 @@ in
         enable = mkOption {
           type = types.bool;
         };
-        staging = mkOption {
-          type = types.bool;
-        };
-        email = mkOption {
-          type = types.str;
-        };
         allow = mkOption {
           type = privateCidr;
         };
-        domain = mkOption {
-          type = types.strMatching "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.duckdns\\.org$";
+        config = {
+          ca = mkOption {
+            type = homeArpaDomain;
+          };
         };
-        debug = mkOption {
-          type = types.bool;
-        };
-        vcpu = mkOption {
-          type = types.int;
-        };
-        mem = mkOption {
-          type = types.int;
+        vm = {
+          debug = mkOption {
+            type = types.bool;
+          };
+          vcpu = mkOption {
+            type = types.int;
+          };
+          mem = mkOption {
+            type = types.int;
+          };
         };
       };
 
@@ -416,14 +416,16 @@ in
         allow = mkOption {
           type = privateCidr;
         };
-        debug = mkOption {
-          type = types.bool;
-        };
-        vcpu = mkOption {
-          type = types.int;
-        };
-        mem = mkOption {
-          type = types.int;
+        vm = {
+          debug = mkOption {
+            type = types.bool;
+          };
+          vcpu = mkOption {
+            type = types.int;
+          };
+          mem = mkOption {
+            type = types.int;
+          };
         };
       };
 
@@ -434,17 +436,21 @@ in
         allow = mkOption {
           type = privateCidr;
         };
-        signups = mkOption {
-          type = types.bool;
+        config = {
+          signups = mkOption {
+            type = types.bool;
+          };
         };
-        debug = mkOption {
-          type = types.bool;
-        };
-        vcpu = mkOption {
-          type = types.int;
-        };
-        mem = mkOption {
-          type = types.int;
+        vm = {
+          debug = mkOption {
+            type = types.bool;
+          };
+          vcpu = mkOption {
+            type = types.int;
+          };
+          mem = mkOption {
+            type = types.int;
+          };
         };
       };
 
@@ -455,14 +461,16 @@ in
         allow = mkOption {
           type = privateCidr;
         };
-        debug = mkOption {
-          type = types.bool;
-        };
-        vcpu = mkOption {
-          type = types.int;
-        };
-        mem = mkOption {
-          type = types.int;
+        vm = {
+          debug = mkOption {
+            type = types.bool;
+          };
+          vcpu = mkOption {
+            type = types.int;
+          };
+          mem = mkOption {
+            type = types.int;
+          };
         };
       };
 
@@ -473,14 +481,21 @@ in
         allow = mkOption {
           type = privateCidr;
         };
-        debug = mkOption {
-          type = types.bool;
+        config = {
+          i2p = mkOption {
+            type = homeArpaDomain;
+          };
         };
-        vcpu = mkOption {
-          type = types.int;
-        };
-        mem = mkOption {
-          type = types.int;
+        vm = {
+          debug = mkOption {
+            type = types.bool;
+          };
+          vcpu = mkOption {
+            type = types.int;
+          };
+          mem = mkOption {
+            type = types.int;
+          };
         };
       };
 
@@ -491,14 +506,66 @@ in
         allow = mkOption {
           type = privateCidr;
         };
-        debug = mkOption {
+        vm = {
+          debug = mkOption {
+            type = types.bool;
+          };
+          vcpu = mkOption {
+            type = types.int;
+          };
+          mem = mkOption {
+            type = types.int;
+          };
+        };
+      };
+
+      bind9 = {
+        enable = mkOption {
           type = types.bool;
         };
-        vcpu = mkOption {
-          type = types.int;
+        allow = mkOption {
+          type = privateCidr;
         };
-        mem = mkOption {
-          type = types.int;
+        config = {
+          home-arpa-zones = mkOption {
+            type = types.attrsOf privateAddrOrLoopback;
+          };
+        };
+        vm = {
+          debug = mkOption {
+            type = types.bool;
+          };
+          vcpu = mkOption {
+            type = types.int;
+          };
+          mem = mkOption {
+            type = types.int;
+          };
+        };
+      };
+
+      step-ca = {
+        enable = mkOption {
+          type = types.bool;
+        };
+        allow = mkOption {
+          type = privateCidr;
+        };
+        config = {
+          root = mkOption {
+            type = types.str;
+          };
+        };
+        vm = {
+          debug = mkOption {
+            type = types.bool;
+          };
+          vcpu = mkOption {
+            type = types.int;
+          };
+          mem = mkOption {
+            type = types.int;
+          };
         };
       };
 

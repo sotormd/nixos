@@ -7,8 +7,8 @@
   util-linux,
   xdg-dbus-proxy,
   writeShellScript,
-  executable,
   policies,
+  start,
   state,
   vars,
 }:
@@ -60,6 +60,7 @@ let
       --ro-bind /etc/resolv.conf /etc/resolv.conf \
       --ro-bind ${inputs.hosts.outPath}/alternates/fakenews-gambling-porn/hosts /etc/hosts \
       --ro-bind /etc/fonts /etc/fonts \
+      --ro-bind /etc/localtime /etc/localtime \
       --tmpfs /tmp \
       --setenv HOME /home/brave \
       --tmpfs /home/brave \
@@ -90,7 +91,7 @@ let
       --bind ${home}/.config/BraveSoftware/Brave-Browser /home/brave/.config/BraveSoftware/Brave-Browser \
       --ro-bind ${state} "/home/brave/.config/BraveSoftware/Brave-Browser/Local State" \
       --bind ${home}/Downloads /home/brave/Downloads \
-      ${lib.getExe executable} "$@"
+      ${lib.getExe start} "$@"
   '';
 in
 jail
