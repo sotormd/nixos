@@ -301,6 +301,32 @@
     step-ca = "10.204.11.2";
   };
 
+  domains = rec {
+    suffix = "home.arpa";
+    prefixes = {
+      nginx = "nginx";
+      searxng = "searxng";
+      vaultwarden = "vaultwarden";
+      i2pd = "i2pd";
+      qbt = "qbt";
+      jellyfin = "jellyfin";
+      bind9 = "bind9";
+      step-ca = "ca";
+    };
+    svcvm = {
+      suffix = "svcvm.${suffix}";
+      nginx = "${prefixes.nginx}.${svcvm.suffix}";
+      searxng = "${prefixes.searxng}.${svcvm.suffix}";
+      vaultwarden = "${prefixes.vaultwarden}.${svcvm.suffix}";
+      i2pd = "${prefixes.i2pd}.${svcvm.suffix}";
+      qbt = "${prefixes.qbt}.${svcvm.suffix}";
+      jellyfin = "${prefixes.jellyfin}.${svcvm.suffix}";
+      bind9 = "${prefixes.bind9}.${svcvm.suffix}";
+      step-ca = "${prefixes.step-ca}.${svcvm.suffix}";
+    };
+    mkNginxDomain = hostName: "${hostName}.${suffix}";
+  };
+
   gateways = {
     nginx = "10.204.4.1";
     searxng = "10.204.5.1";
