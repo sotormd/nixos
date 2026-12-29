@@ -345,9 +345,6 @@ in
         enable = mkOption {
           type = types.bool;
         };
-        address = mkOption {
-          type = privateAddr;
-        };
         domain = mkOption {
           type = homeArpaDomain;
         };

@@ -820,8 +820,7 @@ Server using the `vars.selfhosted.*` variables.
 
 4. I2PD i2p router `vars.selfhosted.i2pd`
 
-   I2PD router to use for the webconsole and HTTP proxy (for i2p-browser). The
-   HTTP proxy can be independently used with no further configuration.
+   I2PD router to use for the webconsole and HTTP proxy (for i2p-browser).
 
 5. qBittorrent bittorrent client `vars.selfhosted.qbt`
 

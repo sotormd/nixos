@@ -142,7 +142,6 @@
     };
     i2pd = {
       enable = true;
-      address = "10.0.0.3";
       domain = "stub.home.arpa";
     };
     qbt = {

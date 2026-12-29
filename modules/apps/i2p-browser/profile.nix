@@ -8,7 +8,7 @@
 let
   inherit (lib) colors ports;
 
-  proxy = vars.selfhosted.i2pd.address;
+  proxy = vars.selfhosted.i2pd.domain;
 
   userJs = writeTextFile {
     name = "i2p-browser-userjs";
