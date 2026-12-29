@@ -57,6 +57,12 @@ in
     in
     [
       {
+        assertion = config.vars.device.hostName != "svcvm";
+        message = ''
+          variables: hostname cannot be "svcvm"
+        '';
+      }
+      {
         assertion = !(builtins.any (x: x) securebootRequired) || config.vars.features.secureboot.enable;
         message = ''
           variables: secureboot must be enabled if any dependent feature is enabled

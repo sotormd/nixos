@@ -11,6 +11,7 @@ let
   inherit (lib)
     ports
     addresses
+    domains
     gateways
     ifaces
     vsocks
@@ -20,7 +21,7 @@ let
 
   inherit (config.vars.services.searxng.vm) debug vcpu mem;
 
-  inherit (config.vars.services) nginx;
+  inherit (config.vars.device) hostName;
 
   searxng = {
     svcvm = {
@@ -57,7 +58,7 @@ let
     svcfg.searxng = {
       bind_address = addresses.searxng;
       port = ports.searxng.search-engine;
-      domain = "searxng.${nginx.config.domain}";
+      domain = "${domains.prefixes.searxng}.${domains.mkNginxDomain hostName}";
     };
   };
 

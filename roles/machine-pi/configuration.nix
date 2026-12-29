@@ -102,6 +102,12 @@ in
     in
     [
       {
+        assertion = config.vars.device.hostName != "svcvm";
+        message = ''
+          variables: hostname cannot be "svcvm"
+        '';
+      }
+      {
         assertion = !network.wireguard.forwarding;
         message = ''
           variables: vars.network.wireguard.forwarding cannot be true

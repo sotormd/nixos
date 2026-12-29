@@ -362,7 +362,8 @@ elif [ "$VERB" == "vars" ]; then
       stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
 
       # address to forward *.home.arpa queries
-      home-arpa-forward = "10.20.0.1";
+      # this must be an authoritative name server
+      home-arpa = "10.20.0.1";
 
     };
 
@@ -723,8 +724,9 @@ the following values have been populated from the installation environment
       stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
 
       # address to forward *.home.arpa queries
-      # set it to 10.204.10.2 to use bind9 svcvm from this host
-      home-arpa-forward = "10.204.10.2";
+      # this must be an authoritative name server
+      # set this to 10.204.10.2 to use bind9 svcvm from this host
+      home-arpa = "10.204.10.2";
 
     };
 
@@ -820,34 +822,11 @@ the following values have been populated from the installation environment
       enable = false;
       allow = "10.20.0.2/32";
 
-      config = {
-
-        # home.arpa domain to use for nginx
-        # services are exposed as subdomains
-        # eg, searxng.example.home.arpa
-        domain = "example.home.arpa";
-
-        # acme for ssl certificates
-        acme = {
-
-          # email to use for acme
-          email = "example@example";
-
-          # certificate authority to contact
-          # set this to 10.204.11.2 to use step-ca from this host
-          # otherwise, set this to the home.arpa domain (nginx over wireguard)
-          # of another step-ca instance. eg, ca.someotherhost.home.arpa
-          ca = "10.204.11.2";
-
-          # authoritative name server to contact
-          # set this to 10.204.10.2 to use bind9 from this host
-          # otherwise, set this to the private address (wireguard)
-          # of another bind9 instance
-          ns = "10.204.10.2";
-
-        };
-
-      };
+      # certificate authority to contact
+      # set this to ca.svcvm.home.arpa to use step-ca from this host
+      # otherwise, set this to the home.arpa domain (wireguard)
+      # of another step-ca instance. eg, ca.someotherhost.home.arpa
+      config.ca = "ca.svcvm.home.arpa";
 
       vm = {
         debug = true;
@@ -903,10 +882,10 @@ the following values have been populated from the installation environment
       allow = "10.20.0.2/32";
 
       # i2p instance to use
-      # set this to 10.204.7.2 to use i2pd from this host
-      # otherwise, set this to the private address (wireguard)
+      # set this to i2pd.svcvm.home.arpa to use i2pd from this host
+      # otherwise, set this to the home.arpa domain (wireguard)
       # of another i2pd instance
-      config.i2p = "10.204.7.2";
+      config.i2p = "i2pd.svcvm.home.arpa";
 
       vm = {
         debug = true;
@@ -951,19 +930,8 @@ the following values have been populated from the installation environment
       enable = false;
       allow = "10.20.0.2/32";
 
-      config = {
-
-        # root certificate contents
-        root = ''
-        '';
-
-        # authoritative name server to contact
-        # set this to 10.204.10.2 to use bind9 from this host
-        # otherwise, set this to the private address (wireguard)
-        # of another bind9 instance
-        ns = "10.204.10.2";
-
-      };
+      # root certificate contents
+      config.root = "";
 
       vm = {
         debug = true;
@@ -1110,7 +1078,8 @@ the following values have been populated from the installation environment
       stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
 
       # address to forward *.home.arpa queries
-      home-arpa-forward = "10.20.0.2";
+      # this must be an authoritative name server
+      home-arpa = "10.20.0.2";
 
     };
 

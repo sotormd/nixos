@@ -7,7 +7,6 @@ in
   # use ACME for Let's Encrypt certificates
   security.acme = {
     acceptTerms = true;
-    defaults.email = nginx.acme.email;
     defaults.dnsAuthoritativePropagationCheck = false;
     defaults.dnsRecursivePropagationCheck = false;
     certs."${nginx.domain}" = {

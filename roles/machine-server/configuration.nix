@@ -214,6 +214,12 @@ in
     in
     [
       {
+        assertion = config.vars.device.hostName != "svcvm";
+        message = ''
+          variables: hostname cannot be "svcvm"
+        '';
+      }
+      {
         assertion = !(builtins.any (x: x) nginxRequired) || services.nginx.enable;
         message = ''
           variables: nginx must be enabled if any dependent service is enabled
@@ -226,35 +232,22 @@ in
         '';
       }
       {
-        assertion =
-          !((network.resolver.home-arpa-forward == lib.addresses.bind9) && (!services.bind9.enable));
+        assertion = !((network.resolver.home-arpa == lib.addresses.bind9) && (!services.bind9.enable));
         message = ''
-          variables: vars.network.resolver.home-arpa-forward is set to bind9's svcvm address, but bind9 is not enabled on this host
-        '';
-      }
-      {
-        assertion = !((services.nginx.config.acme.ns == lib.addresses.bind9) && (!services.bind9.enable));
-        message = ''
-          variables: vars.services.nginx.config.acme.ns is set to bind9's svcvm address, but bind9 is not enabled on this host
+          variables: vars.network.resolver.home-arpa is set to bind9's svcvm address, but bind9 is not enabled on this host
         '';
       }
       {
         assertion =
-          !((services.nginx.config.acme.ca == lib.addresses.step-ca) && (!services.step-ca.enable));
+          !((services.nginx.config.ca == lib.domains.svcvm.step-ca) && (!services.step-ca.enable));
         message = ''
-          variables: vars.services.nginx.config.acme.ca is set to step-ca's svcvm address, but step-ca is not enabled on this host
+          variables: vars.services.nginx.config.acme.ca is set to step-ca's svcvm domain, but step-ca is not enabled on this host
         '';
       }
       {
-        assertion = !((services.qbt.config.i2p == lib.addresses.i2pd) && (!services.i2pd.enable));
+        assertion = !((services.qbt.config.i2p == lib.domains.svcvm.i2pd) && (!services.i2pd.enable));
         message = ''
-          variables: vars.services.qbt.config.i2p is set to i2pd's svcvm address, but i2pd is not enabled on this host
-        '';
-      }
-      {
-        assertion = !((services.step-ca.config.ns == lib.addresses.bind9) && (!services.bind9.enable));
-        message = ''
-          variables: vars.services.step-ca.config.ns is set to bind9's svcvm address, but bind9 is not enabled on this host
+          variables: vars.services.qbt.config.i2p is set to i2pd's svcvm domain, but i2pd is not enabled on this host
         '';
       }
       {

@@ -11,6 +11,7 @@ let
   inherit (lib)
     ports
     addresses
+    domains
     gateways
     ifaces
     vsocks
@@ -19,11 +20,13 @@ let
 
   inherit (config.vars.services.step-ca) enable;
 
-  inherit (config.vars.services.step-ca.config) root ns;
+  inherit (config.vars.services.step-ca.config) root;
 
   inherit (config.vars.services.step-ca.vm) debug vcpu mem;
 
-  inherit (config.vars.services) nginx;
+  inherit (config.vars.network.resolver) home-arpa;
+
+  inherit (config.vars.device) hostName;
 
   step-ca = {
     svcvm = {
@@ -32,7 +35,7 @@ let
         gateway = gateways.step-ca;
         address = addresses.step-ca;
         vsock = vsocks.step-ca;
-        resolver = ns;
+        resolver = home-arpa;
         certificates = [ ];
       };
       tmpfiles = [
@@ -71,8 +74,8 @@ let
     };
     svcfg.step-ca = {
       id = ids.step-ca;
-      name = "ca.${nginx.config.domain}";
-      domain = "ca.${nginx.config.domain}";
+      name = "${domains.prefixes.step-ca}.${domains.mkNginxDomain hostName}";
+      domain = "${domains.prefixes.step-ca}.${domains.mkNginxDomain hostName}";
       address = addresses.step-ca;
       port = ports.step-ca.https;
       root = pkgs.writeText "root_crt" root;

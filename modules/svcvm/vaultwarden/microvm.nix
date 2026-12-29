@@ -11,6 +11,7 @@ let
   inherit (lib)
     ports
     addresses
+    domains
     gateways
     ifaces
     vsocks
@@ -23,7 +24,7 @@ let
 
   inherit (config.vars.services.vaultwarden.vm) debug vcpu mem;
 
-  inherit (config.vars.services) nginx;
+  inherit (config.vars.device) hostName;
 
   vaultwarden = {
     svcvm = {
@@ -62,7 +63,7 @@ let
       id = ids.vaultwarden;
       address = addresses.vaultwarden;
       port = ports.vaultwarden.web-vault;
-      domain = "vaultwarden.${nginx.config.domain}";
+      domain = "${domains.prefixes.vaultwarden}.${domains.mkNginxDomain hostName}";
     };
   };
 

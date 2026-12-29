@@ -156,7 +156,7 @@ in
         stamp = mkOption {
           type = types.str;
         };
-        home-arpa-forward = mkOption {
+        home-arpa = mkOption {
           type = privateAddr;
         };
       };
@@ -392,19 +392,8 @@ in
           type = privateCidr;
         };
         config = {
-          domain = mkOption {
+          ca = mkOption {
             type = homeArpaDomain;
-          };
-          acme = {
-            email = mkOption {
-              type = types.str;
-            };
-            ca = mkOption {
-              type = types.str;
-            };
-            ns = mkOption {
-              type = privateAddr;
-            };
           };
         };
         vm = {
@@ -494,7 +483,7 @@ in
         };
         config = {
           i2p = mkOption {
-            type = privateAddr;
+            type = homeArpaDomain;
           };
         };
         vm = {
@@ -565,9 +554,6 @@ in
         config = {
           root = mkOption {
             type = types.str;
-          };
-          ns = mkOption {
-            type = privateAddr;
           };
         };
         vm = {

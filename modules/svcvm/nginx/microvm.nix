@@ -11,6 +11,7 @@ let
   inherit (lib)
     ports
     addresses
+    domains
     gateways
     ifaces
     vsocks
@@ -19,9 +20,7 @@ let
 
   inherit (config.vars.services.nginx) enable;
 
-  inherit (config.vars.services.nginx.config) domain;
-
-  inherit (config.vars.services.nginx.config.acme) email ca ns;
+  inherit (config.vars.services.nginx.config) ca;
 
   inherit (config.vars.services.nginx.vm) debug vcpu mem;
 
@@ -36,6 +35,10 @@ let
 
   inherit (config.vars.network) certificates;
 
+  inherit (config.vars.network.resolver) home-arpa;
+
+  inherit (config.vars.device) hostName;
+
   nginx = {
     svcvm = {
       network = {
@@ -43,7 +46,7 @@ let
         gateway = gateways.nginx;
         address = addresses.nginx;
         vsock = vsocks.nginx;
-        resolver = ns;
+        resolver = home-arpa;
         certificates = certificates ++ lib.optional step-ca.enable step-ca.config.root;
       };
       tmpfiles = [
@@ -97,11 +100,14 @@ let
       inherit debug;
     };
     svcfg.nginx = {
-      inherit domain;
       ids = { inherit (ids) acme qbt jellyfin; };
       addr = addresses.nginx;
       port = ports.nginx.https;
-      acme = { inherit email ca ns; };
+      domain = domains.mkNginxDomain hostName;
+      acme = {
+        inherit ca;
+        ns = home-arpa;
+      };
       locations = {
         searxng = {
           inherit (searxng) enable allow;

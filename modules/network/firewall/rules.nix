@@ -5,6 +5,7 @@ let
     ports
     gateways
     addresses
+    domains
     ifaces
     ;
 
@@ -37,11 +38,13 @@ let
   mkRules = rules: lib.concatStringsSep "\n" (lib.filter (s: s != "") rules);
 
   # some useful conditionals
-  qbtIsUsingLocalI2pd = qbt.config.i2p == addresses.i2pd;
-  nginxIsUsingLocalStepCA = nginx.config.acme.ca == addresses.step-ca;
-  nginxIsUsingLocalBind9 = nginx.config.acme.ns == addresses.bind9;
-  stepCAIsUsingLocalBind9 = step-ca.config.ns == addresses.bind9;
-  dnscryptIsUsingLocalBind9 = resolver.home-arpa-forward == addresses.bind9;
+  usingLocalBind9 = resolver.home-arpa == addresses.bind9;
+  dnscryptIsUsingLocalBind9 = usingLocalBind9;
+  nginxIsUsingLocalStepCA = nginx.config.ca == domains.svcvm.step-ca;
+  nginxIsUsingLocalBind9 = usingLocalBind9;
+  qbtIsUsingLocalI2pd = qbt.config.i2p == domains.svcvm.i2pd;
+  qbtIsUsingLocalBind9 = usingLocalBind9;
+  stepCAIsUsingLocalBind9 = usingLocalBind9;
 
   ####################################################################################################################################################################
   #
@@ -347,7 +350,7 @@ let
       ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${addresses.jellyfin} oifname "${ifaces.jellyfin}" tcp dport ${toString ports.jellyfin.web-interface} ct state new accept
     '')
 
-    # nginx vm -> bind9, for acme
+    # nginx vm -> bind9, for acme and for resolving home.arpa
     # if nginx uses local bind9
     (o (nginx.enable && bind9.enable && nginxIsUsingLocalBind9) ''
       ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${addresses.bind9} oifname "${ifaces.bind9}" udp dport ${toString ports.bind9.dns} ct state new accept
@@ -367,6 +370,13 @@ let
       ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${addresses.i2pd} oifname "${ifaces.i2pd}" tcp dport ${toString ports.i2pd.http-proxy} ct state new accept
     '')
 
+    # qbt vm -> bind9, for resolving home.arpa
+    # if qbt uses local bind9
+    (o (qbt.enable && bind9.enable && qbtIsUsingLocalBind9) ''
+      ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${addresses.bind9} oifname "${ifaces.bind9}" udp dport ${toString ports.bind9.dns} ct state new accept
+      ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${addresses.bind9} oifname "${ifaces.bind9}" tcp dport ${toString ports.bind9.dns} ct state new accept
+    '')
+
     # step-ca vm -> bind9, for acme
     # if step-ca uses local bind9
     (o (step-ca.enable && bind9.enable && stepCAIsUsingLocalBind9) ''
@@ -380,16 +390,11 @@ let
   # required for svcvms to access wireguard peers
   svcvm-forwards-wireguard = mkRules [
 
-    # nginx vm -> bind9 vm, for acme
+    # nginx vm -> bind9 vm, for acme and for resolving home.arpa
     # if nginx does not use local bind9
-    #
-    # or - if nginx is not using local step-ca
-    # then its ca will look something like ca.somemachine.home.arpa
-    # it needs to be able to resolve this for rfc2136 acme
-    # if this is the case, then dnscrypt-proxy will run on its gateway
-    (o (nginx.enable && (!nginxIsUsingLocalBind9 || !nginxIsUsingLocalStepCA)) ''
-      ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${nginx.config.acme.ns} oifname "${ifaces.wireguard}" udp dport ${toString ports.bind9.dns} ct state new accept
-      ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${nginx.config.acme.ns} oifname "${ifaces.wireguard}" tcp dport ${toString ports.bind9.dns} ct state new accept
+    (o (nginx.enable && !nginxIsUsingLocalBind9) ''
+      ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${resolver.home-arpa} oifname "${ifaces.wireguard}" udp dport ${toString ports.bind9.dns} ct state new accept
+      ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${resolver.home-arpa} oifname "${ifaces.wireguard}" tcp dport ${toString ports.bind9.dns} ct state new accept
     '')
 
     # nginx vm -> step-ca vm, for acme
@@ -399,22 +404,40 @@ let
     # we do not know the ip of the peer that hosts step-ca
     # we allow connections to any daddr on the wireguard iface
     # as long as it targets the nginx https port (step-ca is proxied)
+    #
+    # this is not a real concern - the remote should
+    # filter based on source address anyways
     (o (nginx.enable && !nginxIsUsingLocalStepCA) ''
       ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" oifname "${ifaces.wireguard}" tcp dport ${toString ports.nginx.https} ct state new accept
     '')
 
-    # qbt vm -> i2pd vm
+    # qbt vm -> i2pd vm, for sam and http-proxy
     # if qbt does not use local i2pd
+    #
+    # since qbt.config.i2p is a domain
+    # we do not know the ip of the peer that hosts i2pd
+    # we allow connections to any daddr on the wireguard iface
+    # as long as it targets the i2pd sam or http-proxy ports
+    #
+    # this is not a real concern - the remote should
+    # filter based on source address anyways
     (o (qbt.enable && !qbtIsUsingLocalI2pd) ''
-      ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${qbt.config.i2p} oifname "${ifaces.wireguard}" tcp dport ${toString ports.i2pd.sam} ct state new accept
-      ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${qbt.config.i2p} oifname "${ifaces.wireguard}" tcp dport ${toString ports.i2pd.http-proxy} ct state new accept
+      ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" oifname "${ifaces.wireguard}" tcp dport ${toString ports.i2pd.sam} ct state new accept
+      ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" oifname "${ifaces.wireguard}" tcp dport ${toString ports.i2pd.http-proxy} ct state new accept
+    '')
+
+    # qbt vm -> bind9 vm, for resolving home.arpa
+    # if qbt does not use local bind9
+    (o (qbt.enable && !qbtIsUsingLocalBind9) ''
+      ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${resolver.home-arpa} oifname "${ifaces.wireguard}" udp dport ${toString ports.bind9.dns} ct state new accept
+      ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" ip daddr ${resolver.home-arpa} oifname "${ifaces.wireguard}" tcp dport ${toString ports.bind9.dns} ct state new accept
     '')
 
     # step-ca vm -> bind9 vm, for acme
     # if step-ca does not use local bind9
     (o (step-ca.enable && !stepCAIsUsingLocalBind9) ''
-      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" ip daddr ${step-ca.config.ns} oifname "${ifaces.wireguard}" udp dport ${toString ports.bind9.dns} ct state new accept
-      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" ip daddr ${step-ca.config.ns} oifname "${ifaces.wireguard}" tcp dport ${toString ports.bind9.dns} ct state new accept
+      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" ip daddr ${resolver.home-arpa} oifname "${ifaces.wireguard}" udp dport ${toString ports.bind9.dns} ct state new accept
+      ip saddr ${addresses.step-ca} iifname "${ifaces.step-ca}" ip daddr ${resolver.home-arpa} oifname "${ifaces.wireguard}" tcp dport ${toString ports.bind9.dns} ct state new accept
     '')
 
   ];
@@ -454,10 +477,9 @@ let
 
   ];
 
-  svcvm-nat-postrouting = mkRules [
-
-    # [2/2] upstream connectivity outside wireguard for svcvms (snat masquerade)
-    # required for svcvms to access internet
+  # [2/2] upstream connectivity outside wireguard for svcvms (snat masquerade)
+  # required for svcvms to access internet
+  svcvm-nat-postrouting-internet = mkRules [
 
     (o searxng.enable ''
       ip saddr ${addresses.searxng} iifname "${ifaces.searxng}" oifname "${interface}" masquerade
@@ -471,14 +493,17 @@ let
       ip saddr ${addresses.jellyfin} iifname "${ifaces.jellyfin}" oifname "${interface}" masquerade
     '')
 
-    # [2/2] wireguard peer access for svcvms (snat masquerade)
-    # required for svcvms to access wireguard peers
+  ];
+
+  # [2/2] wireguard peer access for svcvms (snat masquerade)
+  # required for svcvms to access wireguard peers
+  svcvm-nat-postrouting-wireguard = mkRules [
 
     (o (nginx.enable && (!nginxIsUsingLocalBind9 || !nginxIsUsingLocalStepCA)) ''
       ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" oifname "${ifaces.wireguard}" masquerade
     '')
 
-    (o (qbt.enable && !qbtIsUsingLocalI2pd) ''
+    (o (qbt.enable && (!qbtIsUsingLocalI2pd || !qbtIsUsingLocalBind9)) ''
       ip saddr ${addresses.qbt} iifname "${ifaces.qbt}" oifname "${ifaces.wireguard}" masquerade
     '')
 
@@ -540,7 +565,8 @@ in
       	chain postrouting {
         		type nat hook postrouting priority srcnat; policy accept;
             ${hostapd-nat-postrouting}
-            ${svcvm-nat-postrouting}
+            ${svcvm-nat-postrouting-internet}
+            ${svcvm-nat-postrouting-wireguard}
       	}
 
     }

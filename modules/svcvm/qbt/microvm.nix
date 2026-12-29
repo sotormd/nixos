@@ -23,6 +23,8 @@ let
 
   inherit (config.vars.services.qbt.vm) debug vcpu mem;
 
+  inherit (config.vars.network.resolver) home-arpa;
+
   qbt = {
     svcvm = {
       network = {
@@ -30,7 +32,7 @@ let
         gateway = gateways.qbt;
         address = addresses.qbt;
         vsock = vsocks.qbt;
-        resolver = "127.0.0.1";
+        resolver = home-arpa;
         certificates = [ ];
       };
       tmpfiles = [

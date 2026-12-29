@@ -20,7 +20,6 @@ in
     port = mkOption { type = types.port; };
     domain = mkOption { type = types.str; };
     acme = {
-      email = mkOption { type = types.str; };
       ca = mkOption { type = types.str; };
       ns = mkOption { type = types.str; };
     };
