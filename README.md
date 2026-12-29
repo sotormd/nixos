@@ -77,8 +77,10 @@ NixOS configuration for multiple hosts.
      [hostapd](https://w1.fi/hostapd/) wireless networking
    - [dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy) for
      DNS-over-HTTPS
+   - [Bind9](https://gitlab.isc.org/isc-projects/bind9) authoritative name server
    - [NGINX](https://github.com/nginx/nginx) web server & reverse proxy
-   - ACME for [Let's Encrypt](https://letsencrypt.org/) certificates
+   - ACME using [lego](https://github.com/go-acme/lego) for SSL certificates using
+     the [Step-CA](https://github.com/smallstep/certificates) certificate authority
    - [SearXNG](https://github.com/searxng/searxng) search engine
    - [Vaultwarden](https://github.com/dani-garcia/vaultwarden) password manager
    - [i2pd](https://github.com/PurpleI2P/i2pd) I2P router
@@ -116,7 +118,7 @@ NixOS configuration for multiple hosts.
 | tunnelling                    | `wireguard`                                                                                              |
 | wireless                      | `wpa_supplicant`                                                                                         |
 | access points                 | `hostapd`                                                                                                |
-| dns                           | `dnscrypt-proxy`                                                                                         |
+| dns                           | `dnscrypt-proxy`, `bind9`                                                                                |
 | secure shell                  | `openssh`                                                                                                |
 | display server                | `wayland`                                                                                                |
 | compositor                    | `sway`, `cage`                                                                                           |
@@ -134,7 +136,7 @@ NixOS configuration for multiple hosts.
 | clipboard                     | `cliphist`                                                                                               |
 | browser                       | `brave`                                                                                                  |
 | web server                    | `nginx`                                                                                                  |
-| certificates                  | `acme`                                                                                                   |
+| certificates                  | `step-ca`, `lego`                                                                                        |
 | search engine                 | `searxng`                                                                                                |
 | bittorrent                    | `qbittorrent-nox`                                                                                        |
 | media server                  | `jellyfin`                                                                                               |

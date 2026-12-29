@@ -98,9 +98,12 @@ Secure Boot is used to ensure that the bootloader is signed before loading.
 Secure Boot support for NixOS is provided by the
 [lanzaboote](https://github.com/nix-community/lanzaboote) project.
 
+The systemd-boot bootloader is also configured to not allow editing
+boot entries (eg, by passing kernel parameters).
+
 # Memory Allocator
 
-The [`graphene-hardened`](https://github.com/GrapheneOS/hardened_malloc) malloc
+The [graphene-hardened](https://github.com/GrapheneOS/hardened_malloc) malloc
 from GrapheneOS is used. This provides substantial hardening against various
 vulnerabilities.
 
@@ -175,8 +178,8 @@ The Linux audit subsystem is enabled with the following rules:
 
    Upstream Nixpkgs already hardens several common service, especially
    network-facing ones. Some services are additionally hardened with
-   low-breakage service options. For example. `qbt.service` is hardened with
-   these options:
+   low-breakage service options. For example, the qBittorrent-nox service
+   is hardened with these options:
 
    ```nix
    {
@@ -202,7 +205,7 @@ The Linux audit subsystem is enabled with the following rules:
      RestrictAddressFamilies = [
        "AF_INET"
        "AF_NETLINK"
-         ];
+     ];
      RestrictNamespaces = true;
      MemoryDenyWriteExecute = true;
      SystemCallFilter = [ "@system-service" ];
@@ -222,11 +225,11 @@ A single user is created, and is part of the wheel group.
 
 The root account is locked.
 
-Both `run0` and `sudo` are available for privilege elevation. However, `run0` is
-preferred and is used in the CLI. `sudo` is also aliased to `run0` in the bash
+Both `run0(1)` and `sudo(8)` are available for privilege elevation. However, `run0(1)` is
+preferred and is used in the CLI. `sudo(8)` is also aliased to `run0(1)` in the bash
 shell.
 
-Other tools like `su` and `pkexec` are disabled by removing their setuid bit.
+Other tools like `su(1)` and `pkexec(1)` are disabled by removing their setuid bit.
 
 # Nix Package Manager
 
@@ -253,19 +256,19 @@ by the NixOS modules. This ensures that sensitive information does not end up in
 the world-readable Nix store. These secrets are encrypted using GPG.
 
 Also, the [bespoke CLI](./cli.md) ensures that the variables file and sops-nix
-secrets are **never** committed / pushed to a remote by always unstaging them
+secrets are committed / pushed to a remote by always unstaging them
 after rebuilds, even though secrets are encrypted.
 
 # Encryption and Signing
 
-`age` is available for modern encryption. `signify` and `minisign` are available
+`age(1)` is available for modern encryption. `signify(1)` and `minisign(1)` are available
 for signing and verification.
 
 # USBGuard
 
 USBGuard is used to protect against rogue USB devices like BadUSB.
 
-The policy is set to allow only patterns defined in the `usbs` list in the
+The policy is set to allow only patterns defined in the `vars.usbs` list in the
 variables file. ALL OTHER devices are blocked. For example, to allow a keyboard:
 
 ```nix
@@ -301,26 +304,37 @@ Additionally, devices with the following identifiers are explicitly rejected:
    reject with-interface all-of { 08:*:* 02:*:* }
    ```
 
-USBGuard can be controlled using the `usbguard` command line interface. Only the
-`root` user is allowed to use the USBGuard IPC.
+USBGuard can be controlled using the usbguard command line interface. Only the
+root user is allowed to use the USBGuard IPC.
 
 # Wireless Networking
 
-`wpa_supplicant` is used for wireless connections. Network secrets are stored
+wpa_supplicant is used for wireless connections. Network secrets are stored
 using SOPS. WPA3-SAE can be used for these networks.
 
-`hostapd` is used to create wireless access points. Network secrets are stored
+hostapd is used to create wireless access points. Network secrets are stored
 using SOPS. WPA3-SAE can be used for these networks.
 
 # DNS
 
-`dnscrypt-proxy` is used for DNS-over-HTTPS.
+dnscrypt-proxy is used for DNS-over-HTTPS.
 
 Additionally, [StevenBlack's host list](http://github.com/StevenBlack/hosts) is
 used to blacklist domains (like PiHole, AdGuard).
 
-If enabled, `dnscrypt-proxy` is also used as the DNS server for `hostapd`
-clients and `svcvm` guests.
+dnscrypt-proxy is also used as the DNS server for hostapd clients and svcvm guests
+that need DNS resolution.
+
+In particular, it runs on the following interfaces:
+
+1. loopback
+2. searxng svcvm interface (if searxng is enabled)
+3. jellyfin svcvm interface (if jellygin is enabled)
+4. hostapd interface (if hostapd is enabled)
+
+Bind9 is used as the authoritative name server on Server. It also participates
+in DNS-01 ACME updates using a TSIG key that is stored using SOPS. This key is
+allowed to update only the relevant `_acme_challenge` TXT entries.
 
 # WireGuard
 
@@ -332,10 +346,18 @@ Note that no services are exposed to the internet, directly or otherwise. Server
 serves only its wireless LAN (over WireGuard). Therefore, this is not a concern
 and out of scope for this flake.
 
+i.e., this is wireguard-over-LAN not wireguard-over-internet.
+
 # Firewall
 
-The simpler NixOS `networking.firewall` is disabled. `nftables` is used instead.
-The userspace `nft` tool can be used for ad-hoc changes.
+The simpler NixOS `networking.firewall` is disabled. nftables is used instead.
+The userspace `nft(8)` tool can be used for ad-hoc changes.
+
+To view current rules:
+
+```bash
+run0 nft list ruleset
+```
 
 By default (ie, when no services are enabled in variables), **NO** ports are
 open on **ANY** interface, not even loopback or internal VM interfaces.
@@ -349,21 +371,28 @@ Note that "wireless LAN" here refers to the wireless LAN as configured by
 to separately. Nothing is served over wired LAN (`vars.network.wired`).
 
 Only dnscrypt-proxy is served over loopback. In case any apps require loopback,
-it can be satisfied using `bwrap --unshare-net`.
+it can be satisfied using `bwrap --unshare-net`, or by temporarily allowing
+loopback connections:
 
-dnscrypt-proxy is additionally served on hostapd/svcvm gateways based on enabled
-services (see example).
+```bash
+run0 nft add rule inet filter input iifname "lo" ct state new accept
+```
+
+dnscrypt-proxy is additionally served on the hostapd gateway and svcvm gateways
+of enabled services that need DNS resolution.
 
 Only SSH is served over wireless LAN and
-[uses public key authentication](#secure-shell). Therefore, even though nftables
-filters by CIDR using `vars.services.ssh.allow` this is not used as a real
-source of identification.
+[uses public key authentication](#secure-shell), on the port defined by
+`vars.services.ssh.port`. Therefore, even though nftables filters by CIDR using
+`vars.services.ssh.allow` this is not used as a real source of authorization.
 
 All other services are served over [WireGuard](#wireguard), which uses public
-key authentication. Currently this includes
+key authentication. Currently this includes:
 
-- NGINX https
-- I2PD http proxy
+- NGINX HTTPS, TCP `443`
+- I2PD HTTP proxy, TCP `4444`
+- I2PD SAM, TCP `7656`
+- Bind9 DNS, TCP & UDP `53`
 
 Access control to services is derived based on `allow` values in the variables
 file. As an illustration, to access the Vaultwarden webvault, clients must
@@ -398,461 +427,20 @@ Note that all services involve some form of cryptographic authentication -
 either SSH public key authentication or WireGuard public key authentication -
 and simply being on a "allowed" private CIDR is not sufficient.
 
-> Workstation only
-
-Ports are open based on the enabled services (only SSH).
-
-Ports are opened for the following services:
-
-1. dnscrypt-proxy, if enabled using `vars.services.dnscrypt.enable`:
-
-   - TCP & UDP `53` is open on loopback
-
-   - (hostapd) TCP & UDP `53` is open on the hostapd gateway
-     `vars.network.hostapd.address`, if hostapd is enabled
-
-1. SSH, if enabled using `vars.services.ssh.enable`:
-
-   - TCP `vars.services.ssh.port` is open on wireless LAN to the private CIDR
-     defined by `vars.services.ssh.allow`
-
-   This port is also open on the hostapd gateway, if hostapd is enabled. If both
-   wireless and hostapd are disabled, then it is opened on all interfaces
-   (`0.0.0.0`).
-
-1. Libvirt interfaces (`virbr*`) are opened for DNS and DHCP (see example
-   below).
-
-> Server only
-
-Ports are open based on the enabled services.
-
-Ports are opened for the following services:
-
-1. dnscrypt-proxy, if enabled using `vars.services.dnscrypt.enable`:
-
-   - TCP & UDP `53` is open on loopback
-
-   - (nginx) TCP & UDP `53` is open on the svcvm interface gateway, if nginx is
-     enabled
-
-   - (searxng) TCP & UDP `53` is open on the svcvm interface gateway, if searxng
-     is enabled
-
-   - (i2pd) TCP & UDP `53` is open on the svcvm interface gateway, if i2pd is
-     enabled
-
-1. SSH, if enabled using `vars.services.ssh.enable`:
-
-   - TCP `vars.services.ssh.port` is open on wireless LAN to the private CIDR
-     defined by `vars.services.ssh.allow`
-
-1. NGINX, if enabled using `vars.services.nginx.enable`:
-
-   - (https) TCP `443` is forwarded and open on WireGuard to the private CIDR
-     defined by `vars.services.nginx.allow`
-
-1. SearXNG, if enabled using `vars.services.searxng.enable`:
-
-   - (search-engine) TCP `8888` is open internally on VM interface to `nginx` VM
-
-1. Vaultwarden, if enabled using `vars.services.vaultwarden.enable`:
-
-   - Cannot access the internet.
-
-   - (web-vault) TCP `8222` is open internally on VM interface to `nginx` VM
-
-1. I2PD, if enabled using `vars.services.i2pd.enable`:
-
-   - (http-proxy) TCP `4444` is forwarded and open on WireGuard to the private
-     CIDR defined by `vars.services.i2pd.allow`
-
-   - (http-proxy) TCP `4444` is open internally on VM interface to `qbt` VM
-
-   - (sam) TCP `7656` is open internally on VM interface to `qbt` VM
-
-   - (web-console) TCP `7070` is open internally on VM interface to `nginx` VM
-
-1. qBittorrent, if enabled using `vars.services.qbt.enable`:
-
-   - Cannot access the internet, exclusively uses I2P.
-
-   - (web-ui) TCP `8080` is open internally on VM interface to `nginx` VM
-
-1. Jellyfin, if enabled using `vars.services.jellyfin.enable`:
-
-   - (web-interface) TCP `8096` is open internally on VM interface to `nginx` VM
-
-> Pi only
-
-Ports are open based on the enabled services.
-
-Ports are opened for the following services:
-
-1. dnscrypt-proxy, if enabled using `vars.services.dnscrypt.enable`:
-
-   - TCP & UDP `53` is open on loopback
-
-   - (hostapd) TCP & UDP `53` is open on the hostapd gateway
-     `vars.network.hostapd.address`, if hostapd is enabled
-
-1. SSH, if enabled using `vars.services.ssh.enable`:
-
-   - TCP `vars.services.ssh.port` is open on wireless LAN to the private CIDR
-     defined by `vars.services.ssh.allow`
-
-   This port is also open on the hostapd gateway, if hostapd is enabled. If both
-   wireless and hostapd are disabled, then it is opened on all interfaces
-   (`0.0.0.0`).
-
-> Examples
-
-Rulesets are generated based on the enabled services.
-
-Example ruleset for Workstation with
-
-- Wireless enabled
-- WireGuard enabled
-- Hostapd disabled
-- Wired disabled
-- dnscrypt-proxy disabled
-- SSH disabled
-
-Notes for example:
-
-- `wlan0` is the wireless LAN interface.
-- `wg0` is the WireGuard interface.
-- `virbr*` are libvirt interfaces.
-
-```
-table inet filter {
-	chain input {
-		type filter hook input priority filter; policy drop;
-		ct state invalid drop
-		tcp flags & (fin | syn | rst | ack) != syn ct state new drop
-		iifname "lo" ct state established,related accept
-		iifname "wlan0" ct state established,related accept
-		iifname "wg0" ct state established,related accept
-		iifname "virbr*" ct state established,related accept
-		iifname "virbr*" tcp dport 53 ct state new accept
-		iifname "virbr*" udp dport 53 ct state new accept
-		iifname "virbr*" udp dport 67 ct state new accept
-	}
-
-	chain forward {
-		type filter hook forward priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		iifname "virbr*" ct state new accept
-	}
-
-	chain output {
-		type filter hook output priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		oifname "lo" accept
-		oifname "wlan0" accept
-		oifname "wg0" accept
-		oifname "virbr*" accept
-	}
-}
-table ip nat {
-	chain prerouting {
-		type nat hook prerouting priority dstnat; policy accept;
-	}
-
-	chain postrouting {
-		type nat hook postrouting priority srcnat; policy accept;
-	}
-}
-```
-
-Example ruleset for Workstation with
-
-- Wireless disabled
-- WireGuard disabled
-- Hostapd enabled
-- Wired enabled
-- dnscrypt-proxy enabled
-- SSH disabled
-
-Notes for example:
-
-- `eth0` is the wired LAN interface
-- `wlan0` is the wireless LAN interface, used for hostapd
-- `192.168.0.1` is the hostapd gateway
-- `virbr*` are libvirt interfaces
-
-```
-table inet filter {
-	chain input {
-		type filter hook input priority filter; policy drop;
-		ct state invalid drop
-		tcp flags & (fin | syn | rst | ack) != syn ct state new drop
-		iifname "lo" ct state established,related accept
-		iifname "wlan0" ct state established,related accept
-		iifname "eth0" ct state established,related accept
-		iifname "wlan0" ip daddr 192.168.0.1 udp dport 53 ct state new accept
-		iifname "wlan0" ip daddr 192.168.0.1 tcp dport 53 ct state new accept
-		iifname "virbr*" ct state established,related accept
-		iifname "virbr*" tcp dport 53 ct state new accept
-		iifname "virbr*" udp dport 53 ct state new accept
-		iifname "virbr*" udp dport 67 ct state new accept
-		ip daddr 127.0.0.1 iifname "lo" udp dport 53 ct state new accept
-		ip daddr 127.0.0.1 iifname "lo" tcp dport 53 ct state new accept
-	}
-
-	chain forward {
-		type filter hook forward priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		iifname "wlan0" oifname "eth0" ct state new accept
-		iifname "virbr*" ct state new accept
-	}
-
-	chain output {
-		type filter hook output priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		oifname "lo" accept
-		oifname "wlan0" accept
-		oifname "eth0" accept
-		oifname "virbr*" accept
-	}
-}
-table ip nat {
-	chain prerouting {
-		type nat hook prerouting priority dstnat; policy accept;
-	}
-
-	chain postrouting {
-		type nat hook postrouting priority srcnat; policy accept;
-		iifname "wlan0" oifname "eth0" masquerade
-	}
-}
-```
-
-Example ruleset for Workstation with:
-
-- Wireless enabled
-- WireGuard enabled
-- Hostapd disabled
-- Wired enabled
-- dnscrypt-proxy enabled
-- SSH disabled
-
-Notes for example:
-
-- `eth0` is the wired LAN interface
-- `wlan0` is the wireless LAN interface
-- `virbr*` are libvirt interfaces
-
-```
-table inet filter {
-	chain input {
-		type filter hook input priority filter; policy drop;
-		ct state invalid drop
-		tcp flags & (fin | syn | rst | ack) != syn ct state new drop
-		iifname "lo" ct state established,related accept
-		iifname "wlan0" ct state established,related accept
-		iifname "wg0" ct state established,related accept
-		iifname "eth0" ct state established,related accept
-		iifname "virbr*" ct state established,related accept
-		iifname "virbr*" tcp dport 53 ct state new accept
-		iifname "virbr*" udp dport 53 ct state new accept
-		iifname "virbr*" udp dport 67 ct state new accept
-		ip daddr 127.0.0.1 iifname "lo" udp dport 53 ct state new accept
-		ip daddr 127.0.0.1 iifname "lo" tcp dport 53 ct state new accept
-	}
-
-	chain forward {
-		type filter hook forward priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		iifname "virbr*" ct state new accept
-	}
-
-	chain output {
-		type filter hook output priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		oifname "lo" accept
-		oifname "wlan0" accept
-		oifname "wg0" accept
-		oifname "eth0" accept
-		oifname "virbr*" accept
-	}
-}
-table ip nat {
-	chain prerouting {
-		type nat hook prerouting priority dstnat; policy accept;
-	}
-
-	chain postrouting {
-		type nat hook postrouting priority srcnat; policy accept;
-	}
-}
-```
-
-Example ruleset for Server with:
-
-- dnscrypt-proxy enabled
-- SSH enabled
-- NGINX enabled
-- SearXNG enabled
-- Vaultwarden enabled
-- I2PD enabled
-- qBittorrent enabled
-- Jellyfin enabled
-
-Notes for example:
-
-- `wlan0` is the wireless LAN interface
-- Server is `10.10.0.200` on wireless LAN
-- Workstation is `10.10.0.100` on wireless LAN
-- `wg0` is the WireGuard interface
-- Workstation is `10.30.0.100` on WireGuard
-- `2222` is SSH port
-- NGINX is `10.204.4.2` on `svcvm4` via gateway `10.204.4.1`
-- SearXNG is `10.204.5.2` on `svcvm5` via gateway `10.204.5.1`
-- Vaultwarden is `10.204.6.2` on `svcvm6` via gateway `10.204.6.1`
-- I2PD is `10.204.7.2` on `svcvm7` via gateway `10.204.7.1`
-- qBittorrent is `10.204.8.2` on `svcvm8` via gateway `10.204.8.1`
-- Jellyfin is `10.204.9.2` on `svcvm9` via gateway `10.204.9.1`
-
-```
-table inet filter {
-	chain input {
-		type filter hook input priority filter; policy drop;
-		ct state invalid drop
-		tcp flags & (fin | syn | rst | ack) != syn ct state new drop
-		iifname "lo" ct state established,related accept
-		iifname "wlan0" ct state established,related accept
-		iifname "wg0" ct state established,related accept
-		iifname "svcvm4" ct state established,related accept
-		iifname "svcvm5" ct state established,related accept
-		iifname "svcvm6" ct state established,related accept
-		iifname "svcvm7" ct state established,related accept
-		iifname "svcvm8" ct state established,related accept
-		iifname "svcvm9" ct state established,related accept
-		iifname "svcvm4" ip daddr 10.204.4.1 udp dport 53 ct state new accept
-		iifname "svcvm4" ip daddr 10.204.4.1 tcp dport 53 ct state new accept
-		iifname "svcvm5" ip daddr 10.204.5.1 udp dport 53 ct state new accept
-		iifname "svcvm5" ip daddr 10.204.5.1 tcp dport 53 ct state new accept
-		iifname "svcvm7" ip daddr 10.204.7.1 udp dport 53 ct state new accept
-		iifname "svcvm7" ip daddr 10.204.7.1 tcp dport 53 ct state new accept
-		iifname "svcvm9" ip daddr 10.204.9.1 udp dport 53 ct state new accept
-		iifname "svcvm9" ip daddr 10.204.9.1 tcp dport 53 ct state new accept
-		ip daddr 127.0.0.1 iifname "lo" udp dport 53 ct state new accept
-		ip daddr 127.0.0.1 iifname "lo" tcp dport 53 ct state new accept
-		ip saddr 10.10.0.100 ip daddr 10.10.0.200 iifname "wlan0" udp dport 51820 ct state new accept
-		ip saddr 10.10.0.100 ip daddr 10.10.0.200 tcp dport 2222 ct state new accept
-	}
-
-	chain forward {
-		type filter hook forward priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		ip saddr 10.204.4.2 iifname "svcvm4" oifname "wlan0" ct state new accept
-		ip saddr 10.204.5.2 iifname "svcvm5" oifname "wlan0" ct state new accept
-		ip saddr 10.204.7.2 iifname "svcvm7" oifname "wlan0" ct state new accept
-		ip saddr 10.204.9.2 iifname "svcvm9" oifname "wlan0" ct state new accept
-		ip saddr 10.30.0.100 iifname "wg0" oifname "svcvm4" ip daddr 10.204.4.2 tcp dport 443 ct state new accept
-		ip saddr 10.30.0.100 iifname "wg0" oifname "svcvm7" ip daddr 10.204.7.2 tcp dport 4444 ct state new accept
-		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.5.2 oifname "svcvm5" tcp dport 8888 ct state new accept
-		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.6.2 oifname "svcvm6" tcp dport 8222 ct state new accept
-		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.7.2 oifname "svcvm7" tcp dport 7070 ct state new accept
-		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.8.2 oifname "svcvm8" tcp dport 8080 ct state new accept
-		ip saddr 10.204.4.2 iifname "svcvm4" ip daddr 10.204.9.2 oifname "svcvm9" tcp dport 8096 ct state new accept
-		ip saddr 10.204.8.2 iifname "svcvm8" ip daddr 10.204.7.2 oifname "svcvm7" tcp dport 7656 ct state new accept
-		ip saddr 10.204.8.2 iifname "svcvm8" ip daddr 10.204.7.2 oifname "svcvm7" tcp dport 4444 ct state new accept
-	}
-
-	chain output {
-		type filter hook output priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		oifname "lo" accept
-		oifname "wlan0" accept
-		oifname "wg0" accept
-	}
-}
-table ip nat {
-	chain prerouting {
-		type nat hook prerouting priority dstnat; policy accept;
-		ip saddr 10.30.0.100 iifname "wg0" tcp dport 443 dnat to 10.204.4.2
-		ip saddr 10.30.0.100 iifname "wg0" tcp dport 4444 dnat to 10.204.7.2
-	}
-
-	chain postrouting {
-		type nat hook postrouting priority srcnat; policy accept;
-		ip saddr 10.204.4.2 iifname "svcvm4" oifname "wlan0" masquerade
-		ip saddr 10.204.5.2 iifname "svcvm5" oifname "wlan0" masquerade
-		ip saddr 10.204.7.2 iifname "svcvm7" oifname "wlan0" masquerade
-		ip saddr 10.204.9.2 iifname "svcvm9" oifname "wlp1s0" masquerade
-	}
-}
-```
-
-Example ruleset for Pi with:
-
-- Wireless enabled
-- WireGuard disabled
-- Hostapd enabled
-- Wired enabled
-- dnscrypt-proxy enabled
-- SSH enabled
-
-Notes for example:
-
-- `end0` is the wired LAN interface
-- `wlan0` is the wireless LAN interface, used for hostapd
-- Pi is `10.10.0.10` on hostapd network
-- `2222` is SSH port
-
-```
-table inet filter {
-	chain input {
-		type filter hook input priority filter; policy drop;
-		ct state invalid drop
-		tcp flags & (fin | syn | rst | ack) != syn ct state new drop
-		iifname "lo" ct state established,related accept
-		iifname "wlan0" ct state established,related accept
-		iifname "end0" ct state established,related accept
-		iifname "wlan0" ip daddr 10.10.0.10 udp dport 53 ct state new accept
-		iifname "wlan0" ip daddr 10.10.0.10 tcp dport 53 ct state new accept
-		ip daddr 127.0.0.1 iifname "lo" udp dport 53 ct state new accept
-		ip daddr 127.0.0.1 iifname "lo" tcp dport 53 ct state new accept
-		ip saddr 10.10.0.0/24 ip daddr 10.10.0.10 tcp dport 2222 ct state new accept
-	}
-
-	chain forward {
-		type filter hook forward priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		iifname "wlan0" oifname "end0" ct state new accept
-	}
-
-	chain output {
-		type filter hook output priority filter; policy drop;
-		ct state invalid drop
-		ct state established,related accept
-		oifname "lo" accept
-		oifname "wlan0" accept
-		oifname "end0" accept
-	}
-}
-table ip nat {
-	chain prerouting {
-		type nat hook prerouting priority dstnat; policy accept;
-	}
-
-	chain postrouting {
-		type nat hook postrouting priority srcnat; policy accept;
-		iifname "wlan0" oifname "end0" masquerade
-	}
-}
-```
+See the firewall [rules.nix](../modules/network/firewall/rules.nix) for all
+rules.
+
+The firewall uses default-drop policies for all three chains (`input`, `forward`
+and `output`).
+
+The routed svcvm topology uses NAT so that packets are forwarded from the WireGuard
+interface to requires svcvm interfaces, based on enabled services. Based on the variables,
+the firewall can infer whether service dependencies are local or remote (eg, whether qBittorrent
+uses a local i2pd instance, or a remote one) and set up rules accordingly.
+
+Hostapd is used to create a wireless AP. If Hostapd is enabled using
+`vars.network.hostapd.enable`, then forwarding (NAT) rules are set up to forward packets
+from the hostapd interface to the uplink.
 
 # Virtualisation
 
@@ -1007,10 +595,12 @@ The SSH configuration is hardened using the following options:
 > Server only
 
 NGINX is used as a reverse proxy for several other services instead of directly
-opening ports. This is served over HTTPS with certificates from
-[Let's Encrypt](https://letsencrypt.org) managed with ACME. NGINX runs in a
-Virtual Machine and is served to the private CIDR as defined by
-`vars.services.nginx.allow` over WireGuard.
+opening ports. This is served over HTTPS with certificates from Step-CA managed
+with ACME. NGINX runs in a Virtual Machine and is served to the private CIDR
+as defined by `vars.services.nginx.allow` over WireGuard.
+
+Certificates are obtained using a DNS-01 challenge using Step-CA as the certificate
+authority and Bind9 as the authoritative name server.
 
 Furthermore, all the reverse proxy locations are restricted using NGINX `allow`
 rules. For example, only the private WireGuard CIDR
@@ -1151,6 +741,12 @@ in the browsers.
 
        ```
        --ro-bind /etc/fonts /etc/fonts
+       ```
+
+     - Bind localtime as readonly
+
+       ```
+       --ro-bind /etc/localtime /etc/localtime
        ```
 
      - Mount /tmp as tmpfs

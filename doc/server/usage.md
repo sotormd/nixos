@@ -67,6 +67,8 @@ The following services are available:
 - [I2PD](#i2pd)
 - [qBittorrent](#qbittorrent)
 - [Jellyfin](#jellyfin)
+- [Bind9](#bind9)
+- [Step-CA](#step-ca)
 
 ## SSH Server
 
@@ -108,11 +110,12 @@ For `vars.services.ssh`
 ```nix
 {
   enable = true;
-  allow = "10.0.0.4/31"; # allow 10.0.0.4 and 10.0.0.5
+  port = 2136; # nonstandard port
   trusted-keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4BfT6bp+fl83TyrSFAerXpAq6AVmVlfUnfnPU3jHHY example@example"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH+iL2MFXNyxd3Hu6akfdOBeI6HYWE4R0LTBScTHCoyH example@example"
   ];
+  allow = "10.0.0.4/31"; # allow 10.0.0.4 and 10.0.0.5
 }
 ```
 
@@ -120,8 +123,7 @@ For `vars.services.ssh`
 
 Web server and reverse proxy.
 
-NGINX runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
+NGINX runs in a svcvm. See [Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Enabling
 
@@ -135,33 +137,32 @@ Open on WireGuard to private CIDR defined by `vars.services.nginx.allow`:
 
 ### Domain
 
-The nginx web server is hosted at `https://<your-duckdns-domain>`.
+The NGINX web server is hosted at `https://$HOSTNAME.home.arpa`.
 
-The DuckDNS domain is declared using `vars.services.nginx.domain`.
-
-It attempts to fetch a Let's Encrypt HTTPS certificate with a DNS-01 challenge
-using your duckdns domain.
-
-Certificates are renewed using ACME, which stores them in `/var/lib/acme`.
+Certificates are renewed using ACME (using lego and rfc2136 dnsupdate DNS-01), which stores them in `/var/lib/acme`.
+The domain name of the certificate authority to contact is declared using `vars.services.nginx.config.ca`. This can be
+set to `ca.svcvm.home.arpa` to use the local Step-CA instance (if enabled). Otherwise, it should be set to
+`ca.$someOtherHost.home.arpa`. The NGINX svcvm resolves this domain name by contacting the Bind9 name server at
+`vars.network.resolver.home-arpa`. This Bind9 instance is also used for the DNS-01 challenge. lego also requires a Bind9
+TSIG key, which is stored using SOPS.
 
 ### Locations
 
-The root of the web server returns a homepage with links to all the enabled
-services' reverse proxy pages. There are additional locations as well. All
-possible locations are listed below:
+`$domain` refers to the domain name, `$HOSTNAME.home.arpa`.
 
-| Location        | Name                  | Description                 | Allowed private CIDR              | Available If                       |
-| --------------- | --------------------- | --------------------------- | --------------------------------- | ---------------------------------- |
-| `/searxng/`     | SearXNG               | Search engine               | `vars.services.searxng.allow`     | `vars.services.searxng.enable`     |
-| `/vaultwarden/` | Vaultwarden web vault | Password manager            | `vars.services.vaultwarden.allow` | `vars.services.vaultwarden.enable` |
-| `/i2pd/`        | I2PD web console      | Invisible Internet Protocol | `vars.services.i2pd.allow`        | `vars.services.i2pd.enable`        |
-| `/qbt/`         | qBittorrent webui     | Bittorrent client           | `vars.services.qbt.allow`         | `vars.services.qbt.enable`         |
-| `/torrents/`    | qBittorrent torrents  | Torrents in `/srv/torrents` | `vars.services.qbt.allow`         | `vars.services.qbt.enable`         |
-| `/jellyfin/`    | Jellyfin web interfae | Media server                | `vars.services.jellyfin.allow`    | `vars.services.jellyfin.enable`    |
-| `/media/`       | Jellyfin media        | Media in `/srv/media`       | `vars.services.jellyfin.allow`    | `vars.services.jellyfin.enable`    |
-| `/static/`      | Static serve          | `/srv/static`               | -                                 | always                             |
+| Location              | Name                  | Description                 | Allowed private CIDR              | Available If                       |
+| --------------------- | --------------------- | --------------------------- | --------------------------------- | ---------------------------------- |
+| `static.$domain`      | Static serve          | `/srv/static`               | -                                 | always                             |
+| `searxng.$domain`     | SearXNG               | Search engine               | `vars.services.searxng.allow`     | `vars.services.searxng.enable`     |
+| `vaultwarden.$domain` | Vaultwarden web vault | Password manager            | `vars.services.vaultwarden.allow` | `vars.services.vaultwarden.enable` |
+| `i2pd.$domain`        | I2PD web console      | Invisible Internet Protocol | `vars.services.i2pd.allow`        | `vars.services.i2pd.enable`        |
+| `qbt.$domain`         | qBittorrent webui     | Bittorrent client           | `vars.services.qbt.allow`         | `vars.services.qbt.enable`         |
+| `torrents.$domain`    | qBittorrent torrents  | Torrents in `/srv/torrents` | `vars.services.qbt.allow`         | `vars.services.qbt.enable`         |
+| `jellyfin.$domain`    | Jellyfin web interfae | Media server                | `vars.services.jellyfin.allow`    | `vars.services.jellyfin.enable`    |
+| `media.$domain`       | Jellyfin media        | Media in `/srv/media`       | `vars.services.jellyfin.allow`    | `vars.services.jellyfin.enable`    |
+| `ca.$domain`          | Step-CA               | Certificate Authority       | `vars.services.step-ca.allow`     | `vars.services.step-ca.enable`     |
 
-`/torrents/` and `/media/` are pages with `autoindex on`.
+`torrents.$domain` and `media.$domain` are pages with `autoindex on`.
 
 Note that NGINX itself is open to `vars.services.nginx.allow` only.
 
@@ -184,8 +185,7 @@ Clients must satisfy ALL of:
 
 Fast, private metasearch engine.
 
-SearXNG runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
+SearXNG runs in a svcvm. See [Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Enabling
 
@@ -208,7 +208,7 @@ The following search engines are enabled by default on the images tab:
 
 ### Key
 
-Requires a secret key which is stored using sops-nix.
+Requires a secret key which is stored using SOPS.
 
 ### Access Control
 
@@ -229,8 +229,7 @@ Clients must satisfy ALL of:
 
 Password manager.
 
-Vaultwarden runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
+Vaultwarden runs in a svcvm. See [Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Enabling
 
@@ -259,8 +258,7 @@ Clients must satisfy ALL of:
 
 Router for the I2P network.
 
-I2PD runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
+I2PD runs in a svcvm. See [Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Enabling
 
@@ -270,7 +268,9 @@ Enabled using `vars.services.i2pd.enable`.
 
 Open on WireGuard to the private CIDR defined by `vars.services.i2pd.allow`:
 
-1. `4444` HTTP proxy
+1. `7656` SAM
+
+2. `4444` HTTP proxy
 
 ### Data
 
@@ -293,7 +293,7 @@ Clients must satisfy ALL of:
 - in the private WireGuard CIDR defined by `vars.services.i2pd.allow`, for NGINX
   allow rules
 
-For HTTP proxy:
+For SAM & HTTP proxy:
 
 Clients must satisfy ALL of:
 
@@ -308,12 +308,19 @@ Clients must satisfy ALL of:
 
 Web interface for the qBittorrent bittorrent client.
 
-qBittorrent runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
+qBittorrent runs in a svcvm. See [Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Enabling
 
 Enabled using `vars.services.qbt.enable`.
+
+### I2P
+
+The I2PD router to use is declared using `vars.services.qbt.config.i2p`. This can be set to
+`i2pd.svcvm.home.arpa` to use the local I2PD instance (if enabled). Otherwise, this should be set to
+`i2pd.someotherhost.home.arpa`.
+
+qBittorrent exclusively utilizes I2P for networking, using both SAM and HTTP proxy.
 
 ### Data
 
@@ -330,21 +337,21 @@ Default download directory for Movies is: `/srv/torrents/movies`.
 Default download directory for TV is: `/srv/torrents/tv`.
 
 The entirety of `/srv/torrents` can be viewed at the NGINX location
-`/torrents/`.
+`https://torrents.$HOSTNAME.home.arpa`.
 
 ### Initial Setup
 
 qBittorrent will initially start with username `admin` and a random password.
-Check the service status for the password. Since qBittorrent runs in a Virtual
-Machine, ssh into the Virtual Machine first.
+Check the service status for the password. Since qBittorrent runs in a svcvm, ssh into
+the svcvm first.
 
 ```bash
 svcvm ssh qbt
 systemctl status qbt
 ```
 
-Then, in the web ui `https://<your-duckdns-domain>/qbt/` under
-`Tools > Options > WebUI > Authentication` set a username and password.
+Then, in the web ui under `Tools > Options > WebUI > Authentication` set a username
+and password.
 
 ### Access Control
 
@@ -365,8 +372,7 @@ Clients must satisfy ALL of:
 
 Jellyfin media server.
 
-Jellyfin runs in a Virtual Machine. See
-[Service Virtual Machines](#service-virtual-machines) for more information.
+Jellyfin runs in a svcvm. See [Service Virtual Machines](#service-virtual-machines) for more information.
 
 ### Enabling
 
@@ -381,7 +387,7 @@ Data is stored under `/var/lib/jellyfin`. Cache is stored under `/var/cache/jell
 By default, the `/srv/media` volume is always shared. If [qBittorrent](#qbittorrent) is enabled,
 then `/srv/torrents` is also shared (read-only).
 
-The entirety of `/srv/media` can be viewed at NGINX location `/media/`.
+The entirety of `/srv/media` can be viewed at NGINX location `https://media.$HOSTNAME.home.arpa`.
 
 ### Access Control
 
@@ -398,10 +404,94 @@ Clients must satisfy ALL of:
 - in the private WireGuard CIDR defined by `vars.services.jellyfin.allow`, for NGINX
   allow rules
 
+## Bind9
+
+Bind9 is an authoritative name server.
+
+Bind9 runs in a svcvm, see [Service Virutal Machines](#service-virtual-machines) for more information.
+
+### Enabling
+
+Enabled using `vars.services.bind9.enable`.
+
+### home.arpa Zone Entries
+
+The following A entries are created by default:
+
+| Domain                        | Address                          |
+| ----------------------------- | -------------------------------- |
+| `loopback.home.arpa`          | `127.0.0.1`                      |
+| `$HOSTNAME.home.arpa`         | `vars.network.wireguard.address` |
+| `*.$HOSTNAME.home.arpa`       | `vars.network.wireguard.address` |
+| `nginx.svcvm.home.arpa`       | `10.204.4.2`                     |
+| `searxng.svcvm.home.arpa`     | `10.204.5.2`                     |
+| `vaultwarden.svcvm.home.arpa` | `10.204.6.2`                     |
+| `i2pd.svcvm.home.arpa`        | `10.204.7.2`                     |
+| `qbt.svcvm.home.arpa`         | `10.204.8.2`                     |
+| `jellyfin.svcvm.home.arpa`    | `10.204.9.2`                     |
+| `bind9.svcvm.home.arpa`       | `10.204.10.2`                    |
+| `ca.svcvm.home.arpa`          | `10.204.11.2`                    |
+
+Additional entries can be added using `vars.services.bind9.config.home-arpa-zones`.
+This attrset is combined with the default entries using the `//` operator, so default entries
+can be overriden here.
+
+### Access Control
+
+Access control is enforced in the following places:
+
+Clients must satisfy ALL of:
+
+- in the private LAN CIDR defined by `vars.network.wireguard.allow`, for
+  nftables filtering on LAN
+- declared as a peer with public key in `vars.network.wireguard.peers`, for
+  WireGuard tunnelling
+- in the private WireGuard CIDR defined by `vars.services.bind9.allow`, for
+  nftables filtering on WireGuard
+
+## Step-CA
+
+Step-CA is a certificate authority.
+
+Step-CA runs in a svcvm, see [Service Virtual Machines](#service-virtual-machines) for more information.
+
+### Enabling
+
+Enabled using `vars.services.step-ca.enable`.
+
+### Certificates
+
+The root public certificate is declared using `vars.services.step-ca.config.root`.
+
+The root key and password are stored using SOPS.
+
+On clients, to fetch the roots:
+
+```
+curl -k https://ca.$server-hostname.home.arpa/roots.pem
+```
+
+> `-k` because this certificate is not trusted yet.
+
+### Access Control
+
+Access control is enforced in the following places:
+
+Clients must satisfy ALL of:
+
+- in the private LAN CIDR defined by `vars.network.wireguard.allow`, for
+  nftables filtering on LAN
+- declared as a peer with public key in `vars.network.wireguard.peers`, for
+  WireGuard tunnelling
+- in the private WireGuard CIDR defined by `vars.services.nginx.allow`, for
+  nftables filtering on WireGuard
+- in the private WireGuard CIDR defined by `vars.services.step-ca.allow`, for NGINX
+  allow rules
+
 # Service Virtual Machines
 
 Several services run in [svcvm](https://github.com/sotormd/svcvm) QEMU `microvm`
-machines. Each svcvm guest uses its own interface and runs behind a NAT. Rather
+machines. Each svcvm guest uses its own interface and runs behind NAT. Rather
 than being bridged, the VMs use a
 [routed network model](https://microvm-nix.github.io/microvm.nix/routed-network.html)
 with TAP interfaces and nftables for NAT.
@@ -409,14 +499,16 @@ with TAP interfaces and nftables for NAT.
 The nftables firewall is used to allow restricted access to required regions.
 See [Firewall](../security.md#firewall) for more information.
 
-| svcvm Guest   | (internal) IP Address | Interface | Gateway      |
-| ------------- | --------------------- | --------- | ------------ |
-| `nginx`       | `10.204.4.2`          | `svcvm4`  | `10.204.4.1` |
-| `searxng`     | `10.204.5.2`          | `svcvm5`  | `10.204.5.1` |
-| `vaultwarden` | `10.204.6.2`          | `svcvm6`  | `10.204.6.1` |
-| `i2pd`        | `10.204.7.2`          | `svcvm7`  | `10.204.7.1` |
-| `qbt`         | `10.204.8.2`          | `svcvm8`  | `10.204.8.1` |
-| `jellyfin`    | `10.204.9.2`          | `svcvm9`  | `10.204.9.1` |
+| svcvm Guest   | (internal) IP Address | Interface | Gateway       |
+| ------------- | --------------------- | --------- | ------------- |
+| `nginx`       | `10.204.4.2`          | `svcvm4`  | `10.204.4.1`  |
+| `searxng`     | `10.204.5.2`          | `svcvm5`  | `10.204.5.1`  |
+| `vaultwarden` | `10.204.6.2`          | `svcvm6`  | `10.204.6.1`  |
+| `i2pd`        | `10.204.7.2`          | `svcvm7`  | `10.204.7.1`  |
+| `qbt`         | `10.204.8.2`          | `svcvm8`  | `10.204.8.1`  |
+| `jellyfin`    | `10.204.9.2`          | `svcvm9`  | `10.204.9.1`  |
+| `bind9`       | `10.204.10.2`         | `svcvm10` | `10.204.10.1` |
+| `step-ca`     | `10.204.11.2`         | `svcvm11` | `10.204.11.1` |
 
 Each svcvm guest can be manually started/stopped/restarted using the `svcvm`
 CLI. For example:
@@ -428,12 +520,14 @@ svcvm restart searxng
 ```
 
 It is possible to SSH into the svcvm guests using VSOCK from the host with the
-root password `toor` if the corresponding `vars.services.<name>.debug` is set to
+root password `toor` if the corresponding `vars.services.<name>.vm.debug` is set to
 `true`. For example, if `vars.services.nginx.debug` is set to `true`:
 
 ```bash
 svcvm ssh nginx
 ```
+
+The svcvm resources can be set using `vars.services.<name>.vm.{vcpu,mem}`.
 
 # Networking
 
@@ -448,8 +542,8 @@ Networking is configured using `vars.network`.
 dnscrypt-proxy is used for DoH, along with an additional
 [StevenBlack](https://github.com/stevenblack/hosts) blocklist.
 
-Queries for `*.home.arpa` and `*.lan` are forwarded to the
-`vars.network.resolver.lan-forward` address.
+Queries for `*.home.arpa` are forwarded to the
+`vars.network.resolver.home-arpa` address.
 
 Listens on loopback `127.0.0.1`:
 
@@ -458,7 +552,7 @@ Listens on loopback `127.0.0.1`:
 
 These ports are also opened on:
 
-1. svcvm gateways for NGINX, SearXNG, I2PD and Jellyfin
+1. svcvm gateways for SearXNG and Jellyfin, if enabled
 
 ## Wireless
 
@@ -470,7 +564,7 @@ Static addresses are used instead of DHCP. This is configured using
 `vars.network.wireless.{gateway,address}`.
 
 The SSID is configured using `vars.network.wireless.ssid` and the PSK is stored
-using `sops`.
+using SOPS.
 
 ```nix
 {
