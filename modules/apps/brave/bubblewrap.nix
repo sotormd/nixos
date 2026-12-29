@@ -7,8 +7,8 @@
   util-linux,
   xdg-dbus-proxy,
   writeShellScript,
-  executable,
   policies,
+  start,
   state,
   vars,
 }:
@@ -90,7 +90,7 @@ let
       --bind ${home}/.config/BraveSoftware/Brave-Browser /home/brave/.config/BraveSoftware/Brave-Browser \
       --ro-bind ${state} "/home/brave/.config/BraveSoftware/Brave-Browser/Local State" \
       --bind ${home}/Downloads /home/brave/Downloads \
-      ${lib.getExe executable} "$@"
+      ${lib.getExe start} "$@"
   '';
 in
 jail
