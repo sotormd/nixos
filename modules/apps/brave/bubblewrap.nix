@@ -60,6 +60,7 @@ let
       --ro-bind /etc/resolv.conf /etc/resolv.conf \
       --ro-bind ${inputs.hosts.outPath}/alternates/fakenews-gambling-porn/hosts /etc/hosts \
       --ro-bind /etc/fonts /etc/fonts \
+      --ro-bind /etc/localtime /etc/localtime \
       --tmpfs /tmp \
       --setenv HOME /home/brave \
       --tmpfs /home/brave \
