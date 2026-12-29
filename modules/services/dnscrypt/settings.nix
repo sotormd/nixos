@@ -7,7 +7,7 @@
 }:
 
 let
-  inherit (config.vars.services) searxng i2pd jellyfin;
+  inherit (config.vars.services) searxng jellyfin;
   inherit (config.vars.network) resolver hostapd;
   inherit (lib) gateways;
 
@@ -34,7 +34,6 @@ in
 
         # on svcvm gateways
         (o searxng.enable "${gateways.searxng}:53")
-        (o i2pd.enable "${gateways.i2pd}:53")
         (o jellyfin.enable "${gateways.jellyfin}:53")
 
       ];
@@ -86,7 +85,7 @@ in
 
       # forwarding rules for home.arpa
       forwarding_rules = pkgs.writeText "dnscrypt-proxy-forwarding-rules" ''
-        home.arpa ${resolver.home-arpa-forward}
+        home.arpa ${resolver.home-arpa}
       '';
 
       # DoH
