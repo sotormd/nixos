@@ -80,7 +80,7 @@ in
             cat > '/var/lib/jellyfin/config/network.xml' <<EOF
         <?xml version="1.0" encoding="utf-8"?>
         <NetworkConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-          <BaseUrl>/jellyfin</BaseUrl>
+          <BaseUrl>/</BaseUrl>
           <EnableHttps>false</EnableHttps>
           <RequireHttps>false</RequireHttps>
           <InternalHttpPort>${toString jellyfin.port}</InternalHttpPort>
