@@ -13,7 +13,7 @@ in
     enable = true;
 
     inherit (step-ca) address port;
-    intermediatePasswordFile = "/run/credentials/@system/step-ca-intermediate-password";
+    intermediatePasswordFile = "/run/credentials/@system/step-ca-password";
 
     settings = {
       inherit (step-ca) root;
@@ -77,6 +77,13 @@ in
   };
   users.groups.step-ca.gid = lib.mkForce step-ca.id;
 
+  # use the step-ca user and group
+  systemd.services.step-ca.serviceConfig = {
+    DynamicUser = lib.mkForce false;
+    User = "step-ca";
+    Group = "step-ca";
+  };
+
   # step-ca setup
   systemd.services.step-ca-setup = {
     enable = true;
@@ -89,6 +96,10 @@ in
       export STEPPATH=/var/lib/step-ca
       mkdir -p "$STEPPATH"
 
+      if [ -f ${config.services.step-ca.settings.crt} ]; then
+        exit 0
+      fi
+
       step ca init \
         --name="${step-ca.name}" \
         --dns="${step-ca.domain}" \
@@ -97,7 +108,8 @@ in
         --root="${step-ca.root}" \
         --key="/run/credentials/@system/step-ca-root-key" \
         --provisioner="admin" \
-        --password-file="/run/credentials/@system/step-ca-intermediate-password" \
+        --password-file="/run/credentials/@system/step-ca-password" \
+        --provisioner-password-file="/run/credentials/@system/step-ca-password" \
         --acme
     '';
   };

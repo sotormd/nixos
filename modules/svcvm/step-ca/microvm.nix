@@ -43,7 +43,7 @@ let
           owner = "svcvm";
           group = "kvm";
         };
-        step-ca-intermediate-password = {
+        step-ca-password = {
           owner = "svcvm";
           group = "kvm";
         };
@@ -63,7 +63,7 @@ let
         ];
         creds = {
           step-ca-root-key = config.sops.secrets.step-ca-root-key.path;
-          step-ca-intermediate-password = config.sops.secrets.step-ca-intermediate-password.path;
+          step-ca-password = config.sops.secrets.step-ca-password.path;
         };
         inherit vcpu mem;
       };
