@@ -58,11 +58,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794774690,
-        "narHash": "sha256-Qc14YoLPrKiZyEeD9w9ccPGGmdLBHC7cYUfw+ynYAIc=",
+        "lastModified": 1798485636,
+        "narHash": "sha256-axxdUSTcbyuHCx/HYnt+ZKpdqZmo035o1oSCsj/8w+o=",
         "owner": "StevenBlack",
         "repo": "hosts",
-        "rev": "ce25ce24d6dca08fa484612091a822bc93587086",
+        "rev": "0097ddebeced34b7fbd7bebf014116606ad800b8",
         "type": "github"
       },
       "original": {
@@ -81,11 +81,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1794657966,
-        "narHash": "sha256-Yb47Gb1KlSGsedQuAqdDz/NNr9goz9PI+uCBDybN9Cs=",
+        "lastModified": 1798508766,
+        "narHash": "sha256-+9H+MUvQ5wxvEfkRNBexHj8uH4nTLkWWup/Il8PjzzA=",
         "owner": "nix-community",
         "repo": "lanzaboote",
-        "rev": "69c7f74b872aae4f360bdd0050106e0fddfed7aa",
+        "rev": "14defa82f3cef53e8e19ea8cc2e029844e8776ba",
         "type": "github"
       },
       "original": {
@@ -96,11 +96,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795911899,
-        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "lastModified": 1798271609,
+        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "rev": "08188e72276848880a783b2a36619fe3766f3173",
         "type": "github"
       },
       "original": {
@@ -170,11 +170,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794866654,
-        "narHash": "sha256-Y28AMB8lyKjASdJ0BVsR2AqR1cUsVuo8RVVpzHoECho=",
+        "lastModified": 1796704025,
+        "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "7c637afdccdf9bcf35c4a2d67b58a77c1fd843a4",
+        "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
         "type": "github"
       },
       "original": {
@@ -185,11 +185,11 @@
     },
     "svcvm": {
       "locked": {
-        "lastModified": 1793680905,
-        "narHash": "sha256-Le9R8MXQ/aNNlHA2YWHif4x5Eq//ACQkGfZAat57FZ8=",
+        "lastModified": 1798522218,
+        "narHash": "sha256-AaHkzjCNOPCggDfK9+V1N/qN0e7qmNnKH2WPWVxknrg=",
         "owner": "sotormd",
         "repo": "svcvm",
-        "rev": "8d501603d73e731016ceffb010e153d9c2f89176",
+        "rev": "2d1f4f2dcec9ca5d464d477a5d4823bed2e9ef1b",
         "type": "github"
       },
       "original": {
