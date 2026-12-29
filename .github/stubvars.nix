@@ -166,7 +166,7 @@
     nginx = {
       enable = true;
       allow = "10.0.0.2/32";
-      config.ca = "10.204.11.1";
+      config.ca = "ca.svcvm.home.arpa";
       vm = {
         debug = true;
         vcpu = 1;
@@ -204,7 +204,7 @@
     qbt = {
       enable = true;
       allow = "10.0.0.2/32";
-      config.i2p = "10.204.7.2";
+      config.i2p = "i2pd.svcvm.home.arpa";
       vm = {
         debug = true;
         vcpu = 1;
