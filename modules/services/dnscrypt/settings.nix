@@ -7,12 +7,7 @@
 }:
 
 let
-  inherit (config.vars.services)
-    nginx
-    searxng
-    i2pd
-    jellyfin
-    ;
+  inherit (config.vars.services) searxng i2pd jellyfin;
   inherit (config.vars.network) resolver hostapd;
   inherit (lib) gateways;
 
@@ -38,7 +33,6 @@ in
         (o hostapd.enable "${hostapd.address}:53")
 
         # on svcvm gateways
-        (o nginx.enable "${gateways.nginx}:53")
         (o searxng.enable "${gateways.searxng}:53")
         (o i2pd.enable "${gateways.i2pd}:53")
         (o jellyfin.enable "${gateways.jellyfin}:53")

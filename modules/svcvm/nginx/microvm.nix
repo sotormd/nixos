@@ -43,7 +43,7 @@ let
         gateway = gateways.nginx;
         address = addresses.nginx;
         vsock = vsocks.nginx;
-        resolver = gateways.nginx;
+        resolver = ns;
         certificates = certificates ++ lib.optional step-ca.enable step-ca.config.root;
       };
       tmpfiles = [

@@ -256,21 +256,6 @@ let
     # only for svcvms that need dns resolution
     # dnscrypt-proxy runs on these svcvms' gateways
 
-    # nginx might need dns resolution
-    #
-    # if nginx is not using local step-ca
-    # then its ca will look something like ca.somemachine.home.arpa
-    # it needs to be able to resolve this for rfc2136 acme
-    # if this is the case, then dnscrypt-proxy will run on its gateway
-    #
-    # this also allows nginx to resolve normal domain names
-    # but since nginx has no upstream connectivity outside wireguard
-    # that isnt of much use
-    (o (nginx.enable && !nginxIsUsingLocalStepCA) ''
-      iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} udp dport ${toString ports.dnscrypt.dns} ct state new accept
-      iifname "${ifaces.nginx}" ip daddr ${gateways.nginx} tcp dport ${toString ports.dnscrypt.dns} ct state new accept
-    '')
-
     # searxng requires dns resolution since it
     # needs internet access for search engines, etc
     (o searxng.enable ''
@@ -397,7 +382,12 @@ let
 
     # nginx vm -> bind9 vm, for acme
     # if nginx does not use local bind9
-    (o (nginx.enable && !nginxIsUsingLocalBind9) ''
+    #
+    # or - if nginx is not using local step-ca
+    # then its ca will look something like ca.somemachine.home.arpa
+    # it needs to be able to resolve this for rfc2136 acme
+    # if this is the case, then dnscrypt-proxy will run on its gateway
+    (o (nginx.enable && (!nginxIsUsingLocalBind9 || !nginxIsUsingLocalStepCA)) ''
       ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${nginx.config.acme.ns} oifname "${ifaces.wireguard}" udp dport ${toString ports.bind9.dns} ct state new accept
       ip saddr ${addresses.nginx} iifname "${ifaces.nginx}" ip daddr ${nginx.config.acme.ns} oifname "${ifaces.wireguard}" tcp dport ${toString ports.bind9.dns} ct state new accept
     '')
