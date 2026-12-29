@@ -69,7 +69,7 @@
   network = {
     resolver = {
       stamp = "sdns://AgMAAAAAAAAABzEuMC4wLjIABzEuMC4wLjIKL2Rucy1xdWVyeQ";
-      home-arpa-forward = "10.0.0.3";
+      home-arpa = "10.0.0.3";
     };
     certificates = [ ];
     wireless = {
@@ -166,14 +166,7 @@
     nginx = {
       enable = true;
       allow = "10.0.0.2/32";
-      config = {
-        domain = "stub.home.arpa";
-        acme = {
-          email = "stub@stub.tld";
-          ca = "10.204.11.1";
-          ns = "10.204.10.1";
-        };
-      };
+      config.ca = "10.204.11.1";
       vm = {
         debug = true;
         vcpu = 1;
@@ -230,9 +223,7 @@
     bind9 = {
       enable = true;
       allow = "10.0.0.2/32";
-      config.home-arpa-zones = {
-        "loopback.home.arpa" = "127.0.0.1";
-      };
+      config.home-arpa-zones = { };
       vm = {
         debug = true;
         vcpu = 1;
@@ -242,10 +233,7 @@
     step-ca = {
       enable = true;
       allow = "10.0.0.2/32";
-      config = {
-        root = "";
-        ns = "10.204.10.2";
-      };
+      config.root = "";
       vm = {
         debug = true;
         vcpu = 1;

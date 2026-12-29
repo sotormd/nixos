@@ -913,9 +913,7 @@ the following values have been populated from the installation environment
       allow = "10.20.0.2/32";
 
       # entries for .home.arpa
-      config.home-arpa-zones = {
-        "loopback.home.arpa" = "127.0.0.1";
-      };
+      config.home-arpa-zones = { };
 
       vm = {
         debug = true;
