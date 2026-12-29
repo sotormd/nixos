@@ -14,7 +14,7 @@
       cat > /var/lib/bind/acme.key <<EOF
       key "acme." {
         algorithm hmac-sha256;
-        secret "$secret"
+        secret "$secret";
       };
       EOF
 
@@ -24,7 +24,7 @@
   };
 
   services.bind.extraConfig = ''
-    include "/var/lib/bind/acme.key"
+    include "/var/lib/bind/acme.key";
   '';
 
   # /var/lib/bind/acme.key

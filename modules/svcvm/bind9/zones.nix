@@ -8,6 +8,15 @@
 let
   inherit (config.svcfg) bind9;
 
+  acmeChallengeNames = lib.unique (
+    map (name: "_acme-challenge.${lib.removePrefix "*." name}.") (
+      builtins.attrNames bind9.home-arpa-zones
+    )
+  );
+  acmeUpdatePolicy = lib.concatMapStringsSep "\n" (
+    name: "grant acme. name ${name} TXT;"
+  ) acmeChallengeNames;
+
   mkZone =
     name: records:
     pkgs.writeText "${name}.zone" ''
@@ -33,6 +42,11 @@ in
     "home.arpa" = {
       master = true;
       file = "/var/lib/bind/home.arpa.zone";
+      extraConfig = ''
+        update-policy {
+          ${acmeUpdatePolicy}
+        };
+      '';
     };
   };
 
