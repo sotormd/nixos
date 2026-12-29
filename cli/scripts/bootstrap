@@ -1346,9 +1346,9 @@ elif [ "$VERB" == "sops" ]; then
             SECRETS_SEARXNG_KEY=$(head -c 64 /dev/urandom | sha256sum | awk '{print $1}')
         fi
 
-        if [ -z "${SECRETS_STEPCA_INTERMEDIATE_PASSWORD:-}" ]; then
-            echo "SECRETS_STEPCA_INTERMEDIATE_PASSWORD unset, generating new"
-            SECRETS_STEPCA_INTERMEDIATE_PASSWORD=$(head -c 64 /dev/urandom | sha256sum | awk '{print $1}')
+        if [ -z "${SECRETS_STEPCA_PASSWORD:-}" ]; then
+            echo "SECRETS_STEPCA_PASSWORD unset, generating new"
+            SECRETS_STEPCA_PASSWORD=$(head -c 64 /dev/urandom | sha256sum | awk '{print $1}')
         fi
 
         if [ -z "${SECRETS_STEPCA_ROOT_KEY:-}" ]; then
@@ -1456,7 +1456,7 @@ bind9: "$SECRETS_BIND9_TOKEN"
 
 searxng: "SEARXNG_SECRET=$SECRETS_SEARXNG_KEY"
 
-step-ca-intermediate-password: "$SECRETS_STEPCA_INTERMEDIATE_PASSWORD"
+step-ca-password: "$SECRETS_STEPCA_PASSWORD"
 
 step-ca-root-key: |
 $(printf '%s\n' "$SECRETS_STEPCA_ROOT_KEY" | sed 's/^/  /')
