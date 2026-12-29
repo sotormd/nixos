@@ -100,7 +100,6 @@ in
   svcready = {
     interface.enable = true;
     internet.enable = true;
-    resolve.enable = true;
   };
 
   # ensure appropriate permissions on data directories
