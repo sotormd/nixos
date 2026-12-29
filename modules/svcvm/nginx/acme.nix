@@ -13,16 +13,16 @@ in
     certs."${nginx.domain}" = {
       inherit (nginx) domain;
       extraDomainNames = [ "*.${nginx.domain}" ];
-      server = nginx.acme.ca;
+      server = "https://${nginx.acme.ca}/acme/acme/directory";
       group = "nginx";
-      dnsProvider = "rfc2136";
-      environmentFile = pkgs.writeText "rfc2136.env" ''
-        RFC2136_NAMESERVER='${nginx.acme.ns}'
-        RFC2136_TSIG_ALGORITHM='hmac-sha256.'
-        RFC2136_TSIG_KEY='acme.'
+      dnsProvider = "dnsupdate";
+      environmentFile = pkgs.writeText "dnsupdate.env" ''
+        DNSUPDATE_NAMESERVER='${nginx.acme.ns}'
+        DNSUPDATE_TSIG_ALGORITHM='hmac-sha256.'
+        DNSUPDATE_TSIG_KEY='acme.'
       '';
       credentialFiles = {
-        RFC2136_TSIG_SECRET_FILE = "/run/credentials/@system/bind9";
+        DNSUPDATE_TSIG_SECRET_FILE = "/run/credentials/@system/bind9";
       };
     };
   };
