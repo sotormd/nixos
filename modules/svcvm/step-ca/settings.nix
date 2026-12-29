@@ -23,6 +23,7 @@ in
       dnsNames = [
         step-ca.domain
         step-ca.address
+        step-ca.svcvm-domain
       ];
 
       db = {

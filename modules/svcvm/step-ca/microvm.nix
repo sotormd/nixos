@@ -76,6 +76,7 @@ let
       id = ids.step-ca;
       name = "${domains.prefixes.step-ca}.${domains.mkNginxDomain hostName}";
       domain = "${domains.prefixes.step-ca}.${domains.mkNginxDomain hostName}";
+      svcvm-domain = domains.svcvm.step-ca;
       address = addresses.step-ca;
       port = ports.step-ca.https;
       root = pkgs.writeText "root_crt" root;
